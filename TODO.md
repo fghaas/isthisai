@@ -6,6 +6,7 @@ Create a Python library that examines the environment to determine whether it is
 - Define the project in a modern `pyproject.toml` file.
 - Use `tox` for testing, configured natively in `pyproject.toml`.
 - Use the Click library to build the CLI.
+- Use the psutil library for process table manipulation.
 - Use `setuptools` as the build backend.
 - Keep the source in a `src` layout and the tests in `tests`.
 - Document the tool in `README.md`, and record changes in `CHANGELOG.md` under the `Unreleased` heading.
@@ -14,17 +15,47 @@ Create a Python library that examines the environment to determine whether it is
 
 ## Input
 
-The library should consider the following inputs:
+The library must consider the following inputs:
 
 - Known environment variables set by agent harnesses.
 - Known identifiers of agent harnesses found in the process table.
 
-## Interfaces
+## User interfaces
 
 - When imported as a Python module, a single `am_i_ai()` method must return `True` if run in the context of an AI agent harness, and `False` otherwise.
   Any error condition must result in an exception.
-- When invoked as command-line application, `am-i-ai` must exit with 0 if invoked by an AI agent harness, and 1 otherwise.
+- When invoked as command-line application, `amiai` must exit with 0 if invoked by an AI agent harness, and 1 otherwise.
   Any error condition must result in an exit code of 2 or greater.
+- `am-i-ai` is an CLI alias for `amiai`.
+  Any error condition must result in an exit code of 2 or greater.
+- When invoked with `python -m amiai`, the CLI must behave identically as if invoked as `amiai`.
+
+## Library organization
+
+Every agent being detected has its own module in `amiai.detectors`:
+
+- OpenCode: `amiai.detector.opencode`
+- Goose: `amiai.detector.goose`
+- Pi: `amiai.detector.pi`
+- etc.
+
+Every detector implements the `AgentDetector` interface, defined in `src/amiai/detector/__init.py__`, that defines the following methods:
+
+- `detect_environment()`: scan the environment for matching variables
+- `detect_process()`: search the process table for matching process names
+
+For both detection modes, it supports regex matching.
+
+## Selecting detection modes
+
+By default, both detection modes are on, with the environment being scanned first.
+
+This can be overriden by setting the `-m` or `--mode` option in the CLI:
+
+- `-m env`: scan environment variables only
+- `-m proc`: scan the process table only
+- `-m proc -m env`: run both modes, but in reverse order
+- `-m env -m proc`: run modes in the normal order (this is equivalent to not passing `-m` at all)
 
 ## Supported environments
 
@@ -36,25 +67,68 @@ The library should reliably detect the following agent harnesses:
 | Goose    | <https://github.com/aaif-goose/goose>   | <https://goose-docs.ai/>                |
 | Pi       | <https://github.com/earendil-works/pi>  | <https://pi.dev/docs/latest>            |
 
+If if cannot detect any specific agent, it tests for generic AI agents as a fallback.
+
+## Multiple matches
+
+Detection stops at the first detected agent harness, unless invoked with the `-a` or `--all` option, which forces tests for all known agents.
+
 ## Logging and debugging
 
-`am_i_ai()` must contain a parameter named `loglevel`, mapping to log levels as understood by `logging.setLevel()`.
+`am_i_ai()` contains a parameter named `loglevel`, mapping to log levels as understood by `logging.setLevel()`.
 
 - The default log level is `logging.WARNING`.
-- The method must log the detected agent harness with `logging.INFO`.
-- The method must additionally log every test performed and heuristic applied with `logging.DEBUG`.
+- The method logs the detected agent harness with `logging.INFO`.
+- The method additionally logs every test performed and heuristic applied with `logging.DEBUG`.
 
-For the `am-i-ai` CLI,
+For the `amiai` CLI,
 
 - the `-v` or `--verbose` option invokes `am_i_ai(loglevel=logging.INFO)`,
 - the `--debug` option invokes `am_i_ai(loglevel=logging.DEBUG)`.
 
 ## Tests
 
-Tests are based on `pytest`, with PEP8 enforcement via `pytest-flake8` and coverage via `pytest-cov`.
+Tests are based on `pytest`, with coverage via `pytest-cov`.
 
-The tox suite must run the pytest suite, gitlint, and a markdown lint, and pass without manual setup.
+PEP8 enforcement is via `flake8` (outside the `pytest` suite, i.e. in a separate `tox` testenv).
+
+`tox` runs `flake8`, the pytest suite, gitlint, and a markdown lint.
 
 Generate coverage reports with `tox -e report`.
 HTML coverage reports are in `htmlcov` (gitignored).
 XML coverage report is in `coverage.xml` (gitignored).
+
+### CI
+
+GitHub Actions workflows:
+
+- `build.yml`: Runs all `tox` testenvs on `push` and `pull-request`.
+  Sets the `checkout` action's `ref` parameter to `${{ github.event.pull_request.head.sha }}` to make sure that Gitlint lints the correct commit.
+- `release.yml`: Publishes the package to PyPI using the [Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/) approach, to an [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `pypi`.
+
+## Supported Python versions
+
+The following Python versions are supported and covered in the test matrix:
+
+- 3.10
+- 3.11
+- 3.12
+- 3.13
+- 3.14
+
+## Documentation
+
+`README.md` explains
+
+- the purpose of the library and CLI,
+- installation,
+- usage.
+
+`HACKING.md` contains
+
+- developer information,
+- contribution guidelines.
+
+`AGENTS.md` contains
+
+- instructions for agentic coding harnesses.
