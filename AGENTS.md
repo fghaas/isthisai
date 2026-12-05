@@ -9,14 +9,27 @@ git config core.hooksPath .githooks
 
 **When planning**, read these to understand dependencies and tooling:
 
-- `tox.ini`
+- `pyproject.toml`
 
 For temporary files, use `.ai/tmp` (gitignored).
+
+## Self-detection
+
+amiai should detect every agent harness, so check whether a detector exists for the agent harness you currently run in.
+When no detector exists, propose creating one with the `add-detector` skill (`.agents/skills/add-detector/SKILL.md`) on a separate topic branch.
+You MUST wait for the user's confirmation before proceeding.
 
 ## Tooling
 
 ### Tests
 Entry point is **`tox`**.
+
+## Commits
+
+- Git hooks MUST always run.
+  Commits MUST NOT be made with `git commit --no-verify`.
+- Every agent-assisted change (a human leads, the agent helps) MUST include `Assisted-by: <tool>/<model>` in its commit message.
+- Every agent-generated change (the agent does the work) MUST include `Generated-by: <tool>/<model>` in its commit message.
 
 ## Changelog
 

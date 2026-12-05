@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amiai"
+version = "0.1.0"
+description = "Detect whether a process runs inside an AI agent harness"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "click>=8.1",
+    "psutil>=5.9",
+]
+
+[project.scripts]
+amiai = "amiai.cli:main"
+am-i-ai = "amiai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["src", "tests"]
+addopts = "--import-mode=importlib --cov=amiai --cov-report=term"
+
+[tool.tox]
+envlist = ["py", "flake8", "gitlint", "markdownlint"]
+
+[tool.tox.env.py]
+skip_install = false
+package = "editable"
+deps = [
+    "pytest>=8",
+    "pytest-cov",
+]
+commands = [
+    ["pytest", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.flake8]
+skip_install = true
+deps = ["flake8"]
+commands = [
+    ["flake8", "src", "tests"],
+]
+
+[tool.tox.env.report]
+skip_install = false
+package = "editable"
+deps = [
+    "pytest>=8",
+    "pytest-cov",
+]
+commands = [
+    [
+        "pytest",
+        "--cov-report=xml:coverage.xml",
+        "--cov-report=html:htmlcov",
+        { replace = "posargs", extend = true },
+    ],
+]
+
+[tool.tox.env.build]
+skip_install = true
+deps = ["build"]
+commands = [
+    ["python", "-m", "build", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.markdownlint]
+skip_install = true
+deps = ["pymarkdownlnt"]
+commands = [
+    ["pymarkdown", "-c", ".pymarkdown.json", "scan", "--respect-gitignore", "-r", "{toxinidir}"],
+]
+
+[tool.tox.env.gitlint]
+skip_install = true
+deps = ["gitlint"]
+commands = [
+    ["gitlint", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.amiai]
+passenv = ["*"]
+commands = [
+    ["amiai", { replace = "posargs", extend = true }],
+]

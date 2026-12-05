@@ -1,0 +1,80 @@
+"""Command line interface."""
+
+import logging
+
+import click
+
+from amiai import __version__
+from amiai.detection import am_i_ai, logger
+from amiai.errors import AmiAiError
+
+_LOG_FORMAT = "%(levelname)s: %(message)s"
+
+
+def _program_name() -> str:
+    """Return the name the CLI was invoked as, or ``amiai`` outside a context."""
+    try:
+        return click.get_current_context().command_path
+    except RuntimeError:
+        return "amiai"
+
+
+@click.command()
+@click.version_option(version=__version__)
+@click.option(
+    "-a",
+    "--all",
+    is_flag=True,
+    default=False,
+    help="Test every known agent instead of stopping at the first match.",
+)
+@click.option(
+    "-m",
+    "--mode",
+    "modes",
+    multiple=True,
+    default=(),
+    type=click.Choice(["env", "proc"]),
+    help="Detection mode to run; pass multiple times to set their order.",
+)
+@click.option(
+    "-v",
+    "--verbose",
+    "loglevel",
+    flag_value=logging.INFO,
+    default=logging.WARNING,
+    help="Log the detection result to stderr (INFO level).",
+)
+@click.option(
+    "--debug",
+    "loglevel",
+    flag_value=logging.DEBUG,
+    default=logging.WARNING,
+    help="Log every test and heuristic to stderr (DEBUG level).",
+)
+def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
+    """Report whether this process runs inside an AI agent harness.
+
+    The result is the exit code: 0 when a harness is detected, 1
+    otherwise. By default, detection stops at the first harness that
+    matches; -a/--all tests every known agent. By default, both
+    detection modes run, environment first; -m/--mode selects the
+    modes and their order. With -v/--verbose the checks performed and
+    the result, and with --debug every individual test, are logged to
+    stderr. Any error condition results in an exit code of 2 or
+    greater.
+    """
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter(_LOG_FORMAT))
+    logger.addHandler(handler)
+    try:
+        is_ai = am_i_ai(loglevel=loglevel, all=all, modes=modes)
+    except AmiAiError as exc:
+        click.echo(f"{_program_name()}: {exc}", err=True)
+        raise SystemExit(2) from exc
+    except Exception as exc:
+        click.echo(f"{_program_name()}: unexpected error: {exc}", err=True)
+        raise SystemExit(2) from exc
+    finally:
+        logger.removeHandler(handler)
+    raise SystemExit(0 if is_ai else 1)
