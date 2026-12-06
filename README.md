@@ -1,10 +1,10 @@
-# `amiai` (Am I AI?)
+# `isthisai` (Is This AI?)
 
 A Python library and CLI that detects whether the current process runs in the context of an agentic coding harness.
 
 ## What's this for?
 
-`amiai` hides rather complicated heuristics in a simple library function call, which tells you with reasonable accuracy whether it's being invoked in the context of a coding agent harness or not.
+`isthisai` hides rather complicated heuristics in a simple library function call, which tells you with reasonable accuracy whether it's being invoked in the context of a coding agent harness or not.
 
 You might use this
 
@@ -17,13 +17,13 @@ You might use this
 In a venv:
 
 ```bash
-pip install amiai
+pip install isthisai
 ```
 
 With `pipx`:
 
 ```bash
-pipx install amiai
+pipx install isthisai
 ```
 
 Requires Python 3.10 or newer.
@@ -31,8 +31,8 @@ The runtime dependencies are `click` and `psutil`.
 
 ## Command line
 
-`amiai` (or its alias, `am-i-ai`) reports whether it was invoked from an AI agent harness.
-It is also available as a Python module, and `python -m amiai` behaves identically to `amiai`.
+`isthisai` (or its alias, `is-this-ai`) reports whether it was invoked from an AI agent harness.
+It is also available as a Python module, and `python -m isthisai` behaves identically to `isthisai`.
 
 | Exit code | Meaning                                    |
 |-----------|--------------------------------------------|
@@ -43,7 +43,7 @@ It is also available as a Python module, and `python -m amiai` behaves identical
 By default, the command is silent, to be least intrusive in a shell script:
 
 ```console
-$ amiai
+$ isthisai
 $ echo $?
 0
 ```
@@ -52,7 +52,7 @@ With `-v` or `--verbose`, the checks performed and the detected harnesses are lo
 `--debug` additionally logs every individual test performed and heuristic applied at DEBUG level.
 
 ```console
-$ amiai -v
+$ isthisai -v
 INFO: checking environment variables for OpenCode
 INFO: checking the process table for OpenCode
 INFO: detected agent harness: OpenCode
@@ -72,39 +72,39 @@ Pass `-m` or `--mode` to select the detection modes and their order:
 ## Python API
 
 ```python
-from amiai import am_i_ai
+from isthisai import is_this_ai
 
-if am_i_ai():
+if is_this_ai():
     print("Hello, agent.")
 ```
 
-`am_i_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
-Error conditions, such as an unreadable process table, raise `amiai.AmiAiError`.
+`is_this_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
+Error conditions, such as an unreadable process table, raise `isthisai.IsThisAiError`.
 
-`am_i_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
-The logger is named `amiai`.
+`is_this_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
+The logger is named `isthisai`.
 The checks performed and the detected harnesses are logged at INFO level, and every individual test performed and heuristic applied at DEBUG level:
 
 ```python
 import logging
 
-from amiai import am_i_ai
+from isthisai import is_this_ai
 
-if am_i_ai(loglevel=logging.DEBUG):
+if is_this_ai(loglevel=logging.DEBUG):
     print("Hello, agent.")
 ```
 
-To see which harnesses matched, call `amiai.detect()`:
+To see which harnesses matched, call `isthisai.detect()`:
 
 ```python
-from amiai import detect
+from isthisai import detect
 
 result = detect()
 print(result.is_ai, result.harnesses)  # True ("OpenCode",)
 ```
 
 By default, `detect()` stops at the first harness that matches.
-Pass `all=True` to test every known agent; `am_i_ai()` accepts the same parameter.
+Pass `all=True` to test every known agent; `is_this_ai()` accepts the same parameter.
 
 Both functions accept a `modes` parameter that selects the detection modes and their order, using the same values as the `-m`/`--mode` option.
 By default, both modes run, environment first.
@@ -138,7 +138,7 @@ The generic `AGENT` and `AI_AGENT` indicators are tested only as a fallback, whe
 | any      | `AGENT`               | any non-empty value   |
 | any      | `AI_AGENT`            | any non-empty value   |
 
-The `Set to` column describes what the value of a variable must be for the harness to match.
+The `Matching value` column describes what the value of a variable must be for the harness to match.
 Matches can be for any non-empty value, case-insensitive string comparison, or a regular expression.
 
 Variables that a user sets to *configure* a harness (like `GOOSE_PROVIDER` or `PI_OFFLINE`) are deliberately not used: they do not prove that a command runs inside a harness.

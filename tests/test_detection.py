@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from amiai import AmiAiError, ProcessTableError, am_i_ai, detect
+from isthisai import IsThisAiError, ProcessTableError, is_this_ai, detect
 
 
 def test_clean_environment_and_chain_are_not_ai(plain_table):
@@ -195,7 +195,7 @@ def test_mode_proc_only_ignores_the_environment(plain_table, make_process):
 
 
 def test_reversed_modes_check_the_process_table_first(plain_table, caplog):
-    caplog.set_level(logging.INFO, logger="amiai")
+    caplog.set_level(logging.INFO, logger="isthisai")
     detect(env={}, processes=plain_table, pid=200, modes=("proc", "env"))
     lines = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
     assert lines.index("checking the process table for OpenCode") < lines.index(
@@ -206,7 +206,7 @@ def test_reversed_modes_check_the_process_table_first(plain_table, caplog):
 def test_reversed_modes_skip_the_environment_after_a_process_match(
     plain_table, make_process, caplog
 ):
-    caplog.set_level(logging.INFO, logger="amiai")
+    caplog.set_level(logging.INFO, logger="isthisai")
     table = dict(plain_table)
     table[50] = make_process(50, 1, "opencode", "opencode serve")
     table[100] = make_process(100, 50, "bash", "bash -c true")
@@ -220,7 +220,7 @@ def test_reversed_modes_skip_the_environment_after_a_process_match(
 
 
 def test_mode_env_proc_is_the_default_order(plain_table, caplog):
-    caplog.set_level(logging.INFO, logger="amiai")
+    caplog.set_level(logging.INFO, logger="isthisai")
     detect(env={}, processes=plain_table, pid=200, modes=("env", "proc"))
     lines = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
     assert lines.index("checking environment variables for OpenCode") < lines.index(
@@ -229,7 +229,7 @@ def test_mode_env_proc_is_the_default_order(plain_table, caplog):
 
 
 def test_duplicate_modes_are_tested_once(plain_table, caplog):
-    caplog.set_level(logging.INFO, logger="amiai")
+    caplog.set_level(logging.INFO, logger="isthisai")
     detect(env={}, processes=plain_table, pid=200, modes=("env", "env"))
     lines = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
     assert lines.count("checking environment variables for OpenCode") == 1
@@ -245,37 +245,37 @@ def test_env_only_mode_does_not_read_the_process_table(monkeypatch):
     def _boom():
         raise AssertionError("the process table must not be read")
 
-    monkeypatch.setattr("amiai.detection.read_process_table", _boom)
+    monkeypatch.setattr("isthisai.detection.read_process_table", _boom)
     result = detect(env={"OPENCODE": "1"}, modes=("env",))
     assert result.harnesses == ("OpenCode",)
     result = detect(env={}, modes=("env",))
     assert result.is_ai is False
 
 
-def test_am_i_ai_accepts_modes(monkeypatch):
+def test_is_this_ai_accepts_modes(monkeypatch):
     monkeypatch.setattr(os, "environ", {"OPENCODE": "1"})
-    monkeypatch.setattr("amiai.detection.read_process_table", lambda: {})
-    assert am_i_ai(modes=("env",)) is True
+    monkeypatch.setattr("isthisai.detection.read_process_table", lambda: {})
+    assert is_this_ai(modes=("env",)) is True
     with pytest.raises(ValueError):
-        am_i_ai(modes=("bogus",))
+        is_this_ai(modes=("bogus",))
 
 
-def test_am_i_ai_returns_false_outside_a_harness(monkeypatch):
+def test_is_this_ai_returns_false_outside_a_harness(monkeypatch):
     monkeypatch.setattr(os, "environ", {"HOME": "/home/user"})
-    monkeypatch.setattr("amiai.detection.read_process_table", lambda: {})
-    assert am_i_ai() is False
+    monkeypatch.setattr("isthisai.detection.read_process_table", lambda: {})
+    assert is_this_ai() is False
 
 
-def test_am_i_ai_raises_when_process_table_is_unavailable(monkeypatch):
+def test_is_this_ai_raises_when_process_table_is_unavailable(monkeypatch):
     monkeypatch.setattr(os, "environ", {"HOME": "/home/user"})
 
     def _boom():
         raise ProcessTableError("no /proc, no ps")
 
-    monkeypatch.setattr("amiai.detection.read_process_table", _boom)
+    monkeypatch.setattr("isthisai.detection.read_process_table", _boom)
     with pytest.raises(ProcessTableError):
-        am_i_ai()
+        is_this_ai()
 
 
-def test_process_table_error_is_an_amiai_error():
-    assert issubclass(ProcessTableError, AmiAiError)
+def test_process_table_error_is_an_isthisai_error():
+    assert issubclass(ProcessTableError, IsThisAiError)

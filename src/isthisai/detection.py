@@ -5,12 +5,12 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from amiai.detector import DETECTORS
-from amiai.processes import ProcessInfo, ancestors, read_process_table
+from isthisai.detector import DETECTORS
+from isthisai.processes import ProcessInfo, ancestors, read_process_table
 
 #: Logger used by the package. Applications configure handlers; the
-#: level is set by :func:`am_i_ai` from its ``loglevel`` argument.
-logger = logging.getLogger("amiai")
+#: level is set by :func:`is_this_ai` from its ``loglevel`` argument.
+logger = logging.getLogger("isthisai")
 
 #: The detection modes, in their default order.
 _MODES: tuple[str, ...] = ("env", "proc")
@@ -66,7 +66,7 @@ def detect(
     - known harness identifiers found in the process table by walking
       the parent chain of ``pid`` (default: the current process).
 
-    Every detector in :data:`amiai.detector.DETECTORS` is applied in
+    Every detector in :data:`isthisai.detector.DETECTORS` is applied in
     registry order, with the selected modes in the selected order.
     A detector whose harness is identified by one mode stops there
     and skips the remaining modes.
@@ -135,7 +135,7 @@ def detect(
     return Detection(harnesses=tuple(matched))
 
 
-def am_i_ai(
+def is_this_ai(
     loglevel: int = logging.WARNING,
     all: bool = False,
     modes: tuple[str, ...] = (),
@@ -143,7 +143,7 @@ def am_i_ai(
     """Return True when this process runs inside an AI agent harness.
 
     Args:
-        loglevel: The level to set the ``amiai`` logger to, using the
+        loglevel: The level to set the ``isthisai`` logger to, using the
             same values as understood by ``logging.setLevel()``.
             Defaults to ``logging.WARNING``. The checks performed and
             the detected harnesses are logged at ``logging.INFO``, and

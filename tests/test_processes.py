@@ -2,9 +2,9 @@
 
 import pytest
 
-from amiai import ProcessTableError
-from amiai import processes as processes_module
-from amiai.processes import ProcessInfo, ancestors, read_process_table
+from isthisai import ProcessTableError
+from isthisai import processes as processes_module
+from isthisai.processes import ProcessInfo, ancestors, read_process_table
 
 
 class FakeError(Exception):
@@ -84,12 +84,12 @@ def test_read_process_table_walks_parent_chain(monkeypatch):
     entries = _chain(
         (1, 0, "init", "/sbin/init"),
         (100, 1, "bash", "bash -c true"),
-        (200, 100, "python", "python am_i_ai_test.py"),
+        (200, 100, "python", "python is_this_ai_test.py"),
     )
     _install(monkeypatch, FakePsutil(entries))
     table = read_process_table(200)
     assert set(table) == {1, 100, 200}
-    assert table[200] == ProcessInfo(200, 100, "python", "python am_i_ai_test.py")
+    assert table[200] == ProcessInfo(200, 100, "python", "python is_this_ai_test.py")
     assert table[1].ppid == 0
 
 
@@ -98,10 +98,10 @@ def test_read_process_table_defaults_to_current_process(monkeypatch):
     entries = _chain(
         (1, 0, "init", "/sbin/init"),
         (100, 1, "bash", "bash -c true"),
-        (pid, 100, "python", "python am_i_ai_test.py"),
+        (pid, 100, "python", "python is_this_ai_test.py"),
     )
     _install(monkeypatch, FakePsutil(entries))
-    monkeypatch.setattr("amiai.processes.os.getpid", lambda: pid)
+    monkeypatch.setattr("isthisai.processes.os.getpid", lambda: pid)
     table = read_process_table()
     assert set(table) == {1, 100, pid}
 
@@ -110,7 +110,7 @@ def test_read_process_table_stops_at_vanished_parent(monkeypatch):
     # Process 1 is missing, so the walk must stop at 100.
     entries = _chain(
         (100, 1, "bash", "bash -c true"),
-        (200, 100, "python", "python am_i_ai_test.py"),
+        (200, 100, "python", "python is_this_ai_test.py"),
     )
     _install(monkeypatch, FakePsutil(entries))
     table = read_process_table(200)
@@ -120,7 +120,7 @@ def test_read_process_table_stops_at_vanished_parent(monkeypatch):
 def test_read_process_table_degrades_denied_fields(monkeypatch):
     entries = _chain(
         (100, 1, "bash", "bash -c true"),
-        (200, 100, "python", "python am_i_ai_test.py"),
+        (200, 100, "python", "python is_this_ai_test.py"),
     )
     entries[200]["raises"] = ("name", "cmdline")
     _install(monkeypatch, FakePsutil(entries))
@@ -132,7 +132,7 @@ def test_read_process_table_degrades_denied_fields(monkeypatch):
 def test_read_process_table_stops_on_unreadable_parent(monkeypatch):
     entries = _chain(
         (100, 1, "bash", "bash -c true"),
-        (200, 100, "python", "python am_i_ai_test.py"),
+        (200, 100, "python", "python is_this_ai_test.py"),
     )
     entries[100]["raises"] = ("ppid", "name", "cmdline")
     _install(monkeypatch, FakePsutil(entries))

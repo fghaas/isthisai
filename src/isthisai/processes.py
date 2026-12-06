@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import psutil
 
-from amiai.errors import ProcessTableError
+from isthisai.errors import ProcessTableError
 
 
 @dataclass(frozen=True)

@@ -2,8 +2,8 @@
 
 import pytest
 
-from amiai.detector.goose import GooseDetector
-from amiai.processes import ProcessInfo
+from isthisai.detector.goose import GooseDetector
+from isthisai.processes import ProcessInfo
 
 detector = GooseDetector()
 

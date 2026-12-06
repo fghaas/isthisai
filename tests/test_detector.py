@@ -4,14 +4,14 @@ import re
 
 import pytest
 
-from amiai.detector import (
+from isthisai.detector import (
     DETECTORS,
     AgentDetector,
     ExpectedValue,
     _check_variable,
 )
-from amiai.detector.generic import GenericAgentDetector
-from amiai.processes import ProcessInfo
+from isthisai.detector.generic import GenericAgentDetector
+from isthisai.processes import ProcessInfo
 
 
 def test_agent_detector_is_abstract():

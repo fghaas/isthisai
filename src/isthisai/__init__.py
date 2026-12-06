@@ -2,17 +2,17 @@
 
 from importlib import metadata
 
-from amiai.detection import Detection, am_i_ai, detect
-from amiai.detector import AgentDetector
-from amiai.errors import AmiAiError, ProcessTableError
+from isthisai.detection import Detection, detect, is_this_ai
+from isthisai.detector import AgentDetector
+from isthisai.errors import IsThisAiError, ProcessTableError
 
 __all__ = [
     "AgentDetector",
-    "AmiAiError",
     "Detection",
+    "IsThisAiError",
     "ProcessTableError",
-    "am_i_ai",
     "detect",
+    "is_this_ai",
 ]
 
 # __version__ attribute as suggested by (deferred) PEP 396:
@@ -21,4 +21,4 @@ __all__ = [
 # Single-source package definition as suggested (among several
 # options) by:
 # https://packaging.python.org/guides/single-sourcing-package-version/
-__version__ = metadata.version('amiai')
+__version__ = metadata.version('isthisai')

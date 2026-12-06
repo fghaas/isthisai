@@ -6,7 +6,7 @@ tox -e gitlint -- --staged --msg-filename "$1" run-hook
 
 # A commit made in an AI agent harness must credit the agent with an
 # Assisted-by or Generated-by trailer in the message.
-if tox -e amiai >/dev/null 2>&1; then
+if tox -e isthisai >/dev/null 2>&1; then
     if ! grep -q -e 'Assisted-by' -e 'Generated-by' "$1"; then
         echo -n "commit-msg: an AI agent created this commit," >&2
         echo "so the message must include Assisted-by or Generated-by" >&2

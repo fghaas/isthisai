@@ -4,19 +4,20 @@ import logging
 
 import click
 
-from amiai import __version__
-from amiai.detection import am_i_ai, logger
-from amiai.errors import AmiAiError
+from isthisai import __version__
+from isthisai.detection import is_this_ai, logger
+from isthisai.errors import IsThisAiError
 
 _LOG_FORMAT = "%(levelname)s: %(message)s"
 
 
 def _program_name() -> str:
-    """Return the name the CLI was invoked as, or ``amiai`` outside a context."""
+    """Return the name the CLI was invoked as, or ``isthisai`` outside a
+    context."""
     try:
         return click.get_current_context().command_path
     except RuntimeError:
-        return "amiai"
+        return "isthisai"
 
 
 @click.command()
@@ -68,8 +69,8 @@ def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
     handler.setFormatter(logging.Formatter(_LOG_FORMAT))
     logger.addHandler(handler)
     try:
-        is_ai = am_i_ai(loglevel=loglevel, all=all, modes=modes)
-    except AmiAiError as exc:
+        is_ai = is_this_ai(loglevel=loglevel, all=all, modes=modes)
+    except IsThisAiError as exc:
         click.echo(f"{_program_name()}: {exc}", err=True)
         raise SystemExit(2) from exc
     except Exception as exc:

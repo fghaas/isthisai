@@ -2,8 +2,8 @@
 
 import pytest
 
-from amiai.detector.opencode import OpenCodeDetector
-from amiai.processes import ProcessInfo
+from isthisai.detector.opencode import OpenCodeDetector
+from isthisai.processes import ProcessInfo
 
 detector = OpenCodeDetector()
 
