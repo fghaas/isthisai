@@ -1,0 +1,28 @@
+---
+extends: default
+ignore: |
+  .tox/
+rules:
+  braces:
+    max-spaces-inside: 1
+    min-spaces-inside: 0
+  brackets:
+    max-spaces-inside: 1
+    min-spaces-inside: 0
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  document-start:
+    level: error
+  line-length:
+    allow-non-breakable-words: true
+    max: 200
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  truthy:
+    level: error
+yaml-files:
+  - '*.yaml'
+  - '*.yml'
+  - '.yamllint'

@@ -38,7 +38,7 @@ testpaths = ["src", "tests"]
 addopts = "--import-mode=importlib --cov=amiai --cov-report=term"
 
 [tool.tox]
-envlist = ["py", "flake8", "gitlint", "markdownlint"]
+envlist = ["py", "flake8", "yamllint", "markdownlint", "gitlint"]
 
 [tool.tox.env.py]
 skip_install = false
@@ -86,6 +86,13 @@ skip_install = true
 deps = ["pymarkdownlnt"]
 commands = [
     ["pymarkdown", "-c", ".pymarkdown.json", "scan", "--respect-gitignore", "-r", "{toxinidir}"],
+]
+
+[tool.tox.env.yamllint]
+skip_install = true
+deps = ["yamllint"]
+commands = [
+    ["yamllint", "{toxinidir}"],
 ]
 
 [tool.tox.env.gitlint]
