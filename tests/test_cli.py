@@ -11,10 +11,10 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-import amiai
-from amiai import ProcessTableError
-from amiai import cli as cli_module
-from amiai.processes import ProcessInfo
+import isthisai
+from isthisai import ProcessTableError
+from isthisai import cli as cli_module
+from isthisai.processes import ProcessInfo
 
 
 @pytest.fixture()
@@ -31,7 +31,7 @@ def _runner():
 
 
 def _patch_table(monkeypatch, table):
-    monkeypatch.setattr("amiai.detection.read_process_table", lambda: table)
+    monkeypatch.setattr("isthisai.detection.read_process_table", lambda: table)
 
 
 def _plain_table():
@@ -126,7 +126,7 @@ def test_cli_exits_two_on_process_table_error(clean_env, monkeypatch):
     def _boom():
         raise ProcessTableError("unable to read the process table")
 
-    monkeypatch.setattr("amiai.detection.read_process_table", _boom)
+    monkeypatch.setattr("isthisai.detection.read_process_table", _boom)
     result = _runner().invoke(cli_module.main, [])
     assert result.exit_code == 2
     assert "unable to read the process table" in result.stderr
@@ -136,7 +136,7 @@ def test_cli_exits_two_on_unexpected_error(clean_env, monkeypatch):
     def _boom():
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(cli_module, "am_i_ai", _boom)
+    monkeypatch.setattr(cli_module, "is_this_ai", _boom)
     result = _runner().invoke(cli_module.main, [])
     assert result.exit_code == 2
     assert "boom" in result.stderr
@@ -196,9 +196,9 @@ def test_main_module_invokes_the_cli_with_the_program_name(monkeypatch):
     def _fake(prog_name=None):
         calls.append(prog_name)
 
-    monkeypatch.setattr("amiai.cli.main", _fake)
-    runpy.run_module("amiai.__main__", run_name="__main__")
-    assert calls == ["amiai"]
+    monkeypatch.setattr("isthisai.cli.main", _fake)
+    runpy.run_module("isthisai.__main__", run_name="__main__")
+    assert calls == ["isthisai"]
 
 
 def test_cli_rejects_an_unknown_mode(clean_env, monkeypatch):
@@ -222,21 +222,21 @@ def test_cli_version(clean_env, monkeypatch):
     _patch_table(monkeypatch, {})
     result = _runner().invoke(cli_module.main, ["--version"])
     assert result.exit_code == 0
-    assert f"version {amiai.__version__}" in result.output
+    assert f"version {isthisai.__version__}" in result.output
 
 
 def test_program_name_falls_back_outside_a_click_context():
-    assert cli_module._program_name() == "amiai"
+    assert cli_module._program_name() == "isthisai"
 
 
-@pytest.mark.parametrize("name", ["amiai", "am-i-ai"])
+@pytest.mark.parametrize("name", ["isthisai", "is-this-ai"])
 def test_scripts_report_their_invoked_name(name):
     script = shutil.which(name)
     if script is None:
         pytest.skip(f"the {name} script is not on PATH")
     version = subprocess.run([script, "--version"], capture_output=True, text=True)
     assert version.returncode == 0
-    assert version.stdout == f"{name}, version {amiai.__version__}\n"
+    assert version.stdout == f"{name}, version {isthisai.__version__}\n"
     help_text = subprocess.run([script, "--help"], capture_output=True, text=True)
     assert help_text.returncode == 0
     assert f"Usage: {name}" in help_text.stdout
@@ -244,11 +244,11 @@ def test_scripts_report_their_invoked_name(name):
 
 @pytest.mark.parametrize("args", [[], ["-v"], ["--help"], ["--version"]])
 def test_python_minus_m_behaves_like_the_cli(args):
-    script = shutil.which("amiai")
+    script = shutil.which("isthisai")
     if script is None:
-        pytest.skip("the amiai script is not on PATH")
+        pytest.skip("the isthisai script is not on PATH")
     as_module = subprocess.run(
-        [sys.executable, "-m", "amiai", *args],
+        [sys.executable, "-m", "isthisai", *args],
         capture_output=True,
         text=True,
     )

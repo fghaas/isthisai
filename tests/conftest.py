@@ -6,21 +6,21 @@ import logging
 
 import pytest
 
-from amiai.processes import ProcessInfo
+from isthisai.processes import ProcessInfo
 
 
 @pytest.fixture(autouse=True)
-def reset_amiai_logger():
-    """Restore the amiai logger's handlers and level after each test."""
-    amiai_logger = logging.getLogger("amiai")
-    handlers = amiai_logger.handlers[:]
-    level = amiai_logger.level
+def reset_isthisai_logger():
+    """Restore the isthisai logger's handlers and level after each test."""
+    isthisai_logger = logging.getLogger("isthisai")
+    handlers = isthisai_logger.handlers[:]
+    level = isthisai_logger.level
     try:
         yield
     finally:
         for handler in handlers:
-            amiai_logger.removeHandler(handler)
-        amiai_logger.setLevel(level)
+            isthisai_logger.removeHandler(handler)
+        isthisai_logger.setLevel(level)
 
 
 @pytest.fixture()
@@ -42,5 +42,5 @@ def plain_table(make_process):
     return {
         1: make_process(1, 0, "init", "/sbin/init"),
         100: make_process(100, 1, "bash", "bash -c true"),
-        200: make_process(200, 100, "python", "python am_i_ai_test.py"),
+        200: make_process(200, 100, "python", "python is_this_ai_test.py"),
     }

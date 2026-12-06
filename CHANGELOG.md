@@ -4,4 +4,4 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
-- Initial release of `amiai`.
+- Initial release of `isthisai`.

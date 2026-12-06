@@ -1,20 +1,20 @@
 ---
 name: add-detector
-description: Add a detector for your own agent harness to the amiai library. Use when amiai does not detect the harness you run in.
+description: Add a detector for your own agent harness to the isthisai library. Use when isthisai does not detect the harness you run in.
 ---
 
 # Add a detector for your own agent harness
 
-You are an agentic coding harness, and this skill makes amiai detect you.
-You work in the `amiai` repository, and all paths below are relative to its root.
-amiai reports harnesses through two inputs: the environment variables a harness sets in the commands it runs, and the identifiers a harness leaves in the process table.
+You are an agentic coding harness, and this skill makes isthisai detect you.
+You work in the `isthisai` repository, and all paths below are relative to its root.
+isthisai reports harnesses through two inputs: the environment variables a harness sets in the commands it runs, and the identifiers a harness leaves in the process table.
 
 ## When to use this skill
 
-- `amiai` exits with `1`, or reports only `ai-agent`, for your session.
-- A developer asks you to make amiai detect your harness.
+- `isthisai` exits with `1`, or reports only `ai-agent`, for your session.
+- A developer asks you to make isthisai detect your harness.
 
-If amiai already reports your harness name, a detector for you exists.
+If isthisai already reports your harness name, a detector for you exists.
 Stop, and tell the developer.
 
 ## 1. Check the current detection
@@ -22,7 +22,7 @@ Stop, and tell the developer.
 Run this from the repository root:
 
 ```bash
-tox -e amiai -- --debug
+tox -e isthisai -- --debug
 ```
 
 The output lists every environment variable check and every process check, then the detected harnesses.
@@ -31,7 +31,7 @@ Note which checks already match, and which do not.
 ## 2. Choose your name
 
 Use your harness's public name, for example `OpenCode` or `goose`.
-amiai reports this name in `Detection.harnesses`, and the CLI logs it, so keep it stable and consistent with how the harness styles itself.
+isthisai reports this name in `Detection.harnesses`, and the CLI logs it, so keep it stable and consistent with how the harness styles itself.
 Derive a lowercase module slug from it (for example `opencode`), and a PascalCase detector class name (for example `OpenCodeDetector`).
 
 ## 3. Discover your environment variables
@@ -80,7 +80,7 @@ It reports no match without iterating the table.
 
 ## 5. Write the detector module
 
-Create `src/amiai/detector/<slug>.py`, modeled on `src/amiai/detector/opencode.py`:
+Create `src/isthisai/detector/<slug>.py`, modeled on `src/isthisai/detector/opencode.py`:
 
 ```python
 """Detector for the Example agent harness.
@@ -93,7 +93,7 @@ named ``example``, either directly or as a script.
 import re
 from collections.abc import Mapping
 
-from amiai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
 
 
 class ExampleDetector(AgentDetector):
@@ -136,11 +136,11 @@ Replace the placeholders with your discovered values, and keep the structure:
 - `detect_environment` checks every variable, and the default `detect_process` checks every process in the chain.
   Neither stops at the first match, so the DEBUG log records every test.
   A plain substring of an argument never matches, so an editor that merely opens a file named after you must not match.
-- When the patterns cannot express your identifiers, override `detect_process` and model it on `src/amiai/detector/pi.py`, which combines a name check, a command line token check, and an interpreter check.
+- When the patterns cannot express your identifiers, override `detect_process` and model it on `src/isthisai/detector/pi.py`, which combines a name check, a command line token check, and an interpreter check.
 
 ## 6. Register the detector
 
-Add your module's import to `src/amiai/detector/__init__.py` alongside the other detector imports, in alphabetical order and with the same `# noqa: E402` marker.
+Add your module's import to `src/isthisai/detector/__init__.py` alongside the other detector imports, in alphabetical order and with the same `# noqa: E402` marker.
 Add your detector instance to the `DETECTORS` tuple there, before `GenericAgentDetector()`.
 The registry order defines the order of the DEBUG log lines, and the generic detector stays last.
 
@@ -153,8 +153,8 @@ Create `tests/test_detector_<slug>.py`, modeled on `tests/test_detector_opencode
 
 import pytest
 
-from amiai.detector.example import ExampleDetector
-from amiai.processes import ProcessInfo
+from isthisai.detector.example import ExampleDetector
+from isthisai.processes import ProcessInfo
 
 detector = ExampleDetector()
 
@@ -231,5 +231,5 @@ Update `README.md` and `CHANGELOG.md`, keeping their one-sentence-per-line style
 Run `tox` from the repository root, and fix what it reports.
 The pre-commit hook runs the full suite again when you commit, so never bypass the git hooks.
 Re-run the command from step 1.
-Your harness name must appear in the result, and `amiai` must exit with `0` in your session.
+Your harness name must appear in the result, and `isthisai` must exit with `0` in your session.
 Commit on a topic branch, following the repository's commit conventions and any commit skill your harness provides.

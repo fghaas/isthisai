@@ -10,13 +10,13 @@ named ``pi`` from a JS interpreter.
 import os
 from collections.abc import Mapping
 
-from amiai.detector import (
+from isthisai.detector import (
     AgentDetector,
     ExpectedValue,
     _check_process,
     _check_variable,
 )
-from amiai.processes import ProcessInfo
+from isthisai.processes import ProcessInfo
 
 #: Interpreters that may run the Pi CLI as a script.
 _INTERPRETERS = frozenset({"node", "nodejs", "bun", "deno"})

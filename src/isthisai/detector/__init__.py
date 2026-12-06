@@ -1,6 +1,6 @@
 """Interfaces and registry for agent harness detectors.
 
-Every agent harness that amiai can detect has its own detector module
+Every agent harness that isthisai can detect has its own detector module
 in this package.
 Each detector implements :class:`AgentDetector` with two checks: the
 environment variables the harness sets in the commands it runs, and
@@ -13,9 +13,9 @@ import re
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 
-from amiai.processes import ProcessInfo
+from isthisai.processes import ProcessInfo
 
-logger = logging.getLogger("amiai")
+logger = logging.getLogger("isthisai")
 
 #: The expected value of an environment variable.
 #: ``None`` matches any non-empty value, a string compares
@@ -146,10 +146,10 @@ def _check_process(
     return False
 
 
-from amiai.detector.goose import GooseDetector  # noqa: E402
-from amiai.detector.generic import GenericAgentDetector  # noqa: E402
-from amiai.detector.opencode import OpenCodeDetector  # noqa: E402
-from amiai.detector.pi import PiDetector  # noqa: E402
+from isthisai.detector.goose import GooseDetector  # noqa: E402
+from isthisai.detector.generic import GenericAgentDetector  # noqa: E402
+from isthisai.detector.opencode import OpenCodeDetector  # noqa: E402
+from isthisai.detector.pi import PiDetector  # noqa: E402
 
 #: All detectors, in the order they are applied.
 DETECTORS: tuple[AgentDetector, ...] = (

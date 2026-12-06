@@ -7,7 +7,7 @@ These generic indicators have no signatures in the process table.
 
 from collections.abc import Mapping
 
-from amiai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
 
 
 class GenericAgentDetector(AgentDetector):

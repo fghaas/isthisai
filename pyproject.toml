@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "setuptools-scm[toml]>=7"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "amiai"
+name = "isthisai"
 dynamic = ["version"]
 description = "Detect whether a process runs inside an AI agent harness"
 readme = "README.md"
@@ -27,15 +27,15 @@ dependencies = [
 [tool.setuptools_scm]
 
 [project.scripts]
-amiai = "amiai.cli:main"
-am-i-ai = "amiai.cli:main"
+isthisai = "isthisai.cli:main"
+is-this-ai = "isthisai.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["src", "tests"]
-addopts = "--import-mode=importlib --cov=amiai --cov-report=term"
+addopts = "--import-mode=importlib --cov=isthisai --cov-report=term"
 
 [tool.tox]
 envlist = ["py", "flake8", "yamllint", "markdownlint", "gitlint"]
@@ -102,10 +102,10 @@ commands = [
     ["gitlint", { replace = "posargs", extend = true }],
 ]
 
-[tool.tox.env.amiai]
+[tool.tox.env.isthisai]
 passenv = ["*"]
 commands = [
-    ["amiai", { replace = "posargs", extend = true }],
+    ["isthisai", { replace = "posargs", extend = true }],
 ]
 
 [tool.tox.env.bumpversion]

@@ -2,8 +2,8 @@
 
 import pytest
 
-from amiai.detector.pi import PiDetector
-from amiai.processes import ProcessInfo
+from isthisai.detector.pi import PiDetector
+from isthisai.processes import ProcessInfo
 
 detector = PiDetector()
 

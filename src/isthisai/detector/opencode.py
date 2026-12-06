@@ -10,7 +10,7 @@ as a script.
 import re
 from collections.abc import Mapping
 
-from amiai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
 
 
 class OpenCodeDetector(AgentDetector):
