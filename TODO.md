@@ -1,4 +1,4 @@
-# `amiai`: A Python library and CLI to detect AI agent harnesses
+# `isthisai`: A Python library and CLI to detect AI agent harnesses
 
 Create a Python library that examines the environment to determine whether it is running in the context of an agentic coding harness.
 
@@ -22,24 +22,24 @@ The library must consider the following inputs:
 
 ## User interfaces
 
-- When imported as a Python module, a single `am_i_ai()` method must return `True` if run in the context of an AI agent harness, and `False` otherwise.
+- When imported as a Python module, a single `is_this_ai()` method must return `True` if run in the context of an AI agent harness, and `False` otherwise.
   Any error condition must result in an exception.
-- When invoked as command-line application, `amiai` must exit with 0 if invoked by an AI agent harness, and 1 otherwise.
+- When invoked as command-line application, `isthisai` must exit with 0 if invoked by an AI agent harness, and 1 otherwise.
   Any error condition must result in an exit code of 2 or greater.
-- `am-i-ai` is an CLI alias for `amiai`.
+- `is-this-ai` is a CLI alias for `isthisai`.
   Any error condition must result in an exit code of 2 or greater.
-- When invoked with `python -m amiai`, the CLI must behave identically as if invoked as `amiai`.
+- When invoked with `python -m isthisai`, the CLI must behave identically as if invoked as `isthisai`.
 
 ## Library organization
 
-Every agent being detected has its own module in `amiai.detectors`:
+Every agent being detected has its own module in `isthisai.detectors`:
 
-- OpenCode: `amiai.detector.opencode`
-- Goose: `amiai.detector.goose`
-- Pi: `amiai.detector.pi`
+- OpenCode: `isthisai.detector.opencode`
+- Goose: `isthisai.detector.goose`
+- Pi: `isthisai.detector.pi`
 - etc.
 
-Every detector implements the `AgentDetector` interface, defined in `src/amiai/detector/__init.py__`, that defines the following methods:
+Every detector implements the `AgentDetector` interface, defined in `src/isthisai/detector/__init.py__`, that defines the following methods:
 
 - `detect_environment()`: scan the environment for matching variables
 - `detect_process()`: search the process table for matching process names
@@ -75,16 +75,16 @@ Detection stops at the first detected agent harness, unless invoked with the `-a
 
 ## Logging and debugging
 
-`am_i_ai()` contains a parameter named `loglevel`, mapping to log levels as understood by `logging.setLevel()`.
+`is_this_ai()` contains a parameter named `loglevel`, mapping to log levels as understood by `logging.setLevel()`.
 
 - The default log level is `logging.WARNING`.
 - The method logs the detected agent harness with `logging.INFO`.
 - The method additionally logs every test performed and heuristic applied with `logging.DEBUG`.
 
-For the `amiai` CLI,
+For the `isthisai` CLI,
 
-- the `-v` or `--verbose` option invokes `am_i_ai(loglevel=logging.INFO)`,
-- the `--debug` option invokes `am_i_ai(loglevel=logging.DEBUG)`.
+- the `-v` or `--verbose` option invokes `is_this_ai(loglevel=logging.INFO)`,
+- the `--debug` option invokes `is_this_ai(loglevel=logging.DEBUG)`.
 
 ## Tests
 
