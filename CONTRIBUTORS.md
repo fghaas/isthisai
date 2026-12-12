@@ -1,4 +1,3 @@
 # Contributors
 
 * Florian Haas
-* fghaas
