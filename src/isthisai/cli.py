@@ -27,6 +27,8 @@ def _program_name() -> str:
     "--all",
     is_flag=True,
     default=False,
+    envvar="ISTHISAI_ALL",
+    show_envvar=True,
     help="Test every known agent instead of stopping at the first match.",
 )
 @click.option(
@@ -36,6 +38,8 @@ def _program_name() -> str:
     multiple=True,
     default=(),
     type=click.Choice(["env", "proc"]),
+    envvar="ISTHISAI_MODE",
+    show_envvar=True,
     help="Detection mode to run; pass multiple times to set their order.",
 )
 @click.option(
@@ -44,6 +48,8 @@ def _program_name() -> str:
     "loglevel",
     flag_value=logging.INFO,
     default=logging.WARNING,
+    envvar="ISTHISAI_VERBOSE",
+    show_envvar=True,
     help="Log the detection result to stderr (INFO level).",
 )
 @click.option(
@@ -51,6 +57,8 @@ def _program_name() -> str:
     "loglevel",
     flag_value=logging.DEBUG,
     default=logging.WARNING,
+    envvar="ISTHISAI_DEBUG",
+    show_envvar=True,
     help="Log every test and heuristic to stderr (DEBUG level).",
 )
 def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
@@ -62,8 +70,9 @@ def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
     detection modes run, environment first; -m/--mode selects the
     modes and their order. With -v/--verbose the checks performed and
     the result, and with --debug every individual test, are logged to
-    stderr. Any error condition results in an exit code of 2 or
-    greater.
+    stderr. Every option can also be set through its ISTHISAI_*
+    environment variable; the command line overrides the environment.
+    Any error condition results in an exit code of 2 or greater.
     """
     handler = logging.StreamHandler()
     handler.setFormatter(logging.Formatter(_LOG_FORMAT))
