@@ -86,6 +86,15 @@ For the `isthisai` CLI,
 - the `-v` or `--verbose` option invokes `is_this_ai(loglevel=logging.INFO)`,
 - the `--debug` option invokes `is_this_ai(loglevel=logging.DEBUG)`.
 
+## Environment variables
+
+Every command line option corresponds to an environment variable:
+
+- `--all`: `ISTHISAI_ALL`
+- `-m`/`--mode`: `ISTHISAI_MODE`
+- `-v`/`--verbose`: `ISTHISAI_VERBOSE`
+- `--debug`: `ISTHISAI_DEBUG`
+
 ## Tests
 
 Tests are based on `pytest`, with coverage via `pytest-cov`.
