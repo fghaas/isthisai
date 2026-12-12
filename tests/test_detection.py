@@ -241,6 +241,78 @@ def test_unknown_mode_raises(plain_table):
         detect(env={}, processes=plain_table, pid=200, modes=("bogus",))
 
 
+def test_exclude_turns_off_a_detector(plain_table):
+    result = detect(
+        env={"GOOSE_TERMINAL": "1"},
+        processes=plain_table,
+        pid=200,
+        exclude=("goose",),
+    )
+    assert result.is_ai is False
+
+
+def test_exclude_matches_names_case_insensitively(plain_table):
+    for name in ("GOOSE", "Goose", "goose"):
+        result = detect(
+            env={"GOOSE_TERMINAL": "1"},
+            processes=plain_table,
+            pid=200,
+            exclude=(name,),
+        )
+        assert result.is_ai is False
+
+
+def test_exclude_turns_off_several_detectors(plain_table):
+    env = {"GOOSE_TERMINAL": "1", "PI_CODING_AGENT": "true"}
+    result = detect(
+        env=env, processes=plain_table, pid=200, exclude=("goose", "pi")
+    )
+    assert result.is_ai is False
+
+
+def test_exclude_leaves_the_other_detectors_on(plain_table):
+    env = {"GOOSE_TERMINAL": "1", "OPENCODE": "1"}
+    result = detect(
+        env=env, processes=plain_table, pid=200, exclude=("goose",)
+    )
+    assert result.harnesses == ("OpenCode",)
+
+
+def test_exclude_disables_the_generic_fallback(plain_table):
+    result = detect(
+        env={"AGENT": "1"},
+        processes=plain_table,
+        pid=200,
+        exclude=("ai-agent",),
+    )
+    assert result.is_ai is False
+
+
+def test_exclude_applies_when_testing_all_agents(plain_table):
+    env = {"OPENCODE": "1", "PI_CODING_AGENT": "true"}
+    result = detect(
+        env=env, processes=plain_table, pid=200, all=True, exclude=("pi",)
+    )
+    assert result.harnesses == ("OpenCode",)
+
+
+def test_excluded_detector_is_never_tested(plain_table, caplog):
+    caplog.set_level(logging.DEBUG, logger="isthisai")
+    detect(
+        env={"GOOSE_TERMINAL": "1"},
+        processes=plain_table,
+        pid=200,
+        exclude=("goose",),
+    )
+    assert "skipping excluded detector goose" in caplog.text
+    assert "checking environment variables for goose" not in caplog.text
+
+
+def test_unknown_exclusion_raises(plain_table):
+    with pytest.raises(ValueError, match="unknown detector name"):
+        detect(env={}, processes=plain_table, pid=200, exclude=("bogus",))
+
+
 def test_env_only_mode_does_not_read_the_process_table(monkeypatch):
     def _boom():
         raise AssertionError("the process table must not be read")
@@ -258,6 +330,15 @@ def test_is_this_ai_accepts_modes(monkeypatch):
     assert is_this_ai(modes=("env",)) is True
     with pytest.raises(ValueError):
         is_this_ai(modes=("bogus",))
+
+
+def test_is_this_ai_accepts_exclusions(monkeypatch):
+    monkeypatch.setattr(os, "environ", {"OPENCODE": "1"})
+    monkeypatch.setattr("isthisai.detection.read_process_table", lambda: {})
+    assert is_this_ai(exclude=("OpenCode",)) is False
+    assert is_this_ai(exclude=("goose",)) is True
+    with pytest.raises(ValueError):
+        is_this_ai(exclude=("bogus",))
 
 
 def test_is_this_ai_returns_false_outside_a_harness(monkeypatch):

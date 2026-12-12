@@ -59,7 +59,7 @@ INFO: detected agent harness: OpenCode
 ```
 
 By default, detection stops at the first harness that matches.
-With `-a` or `--all`, every known agent is tested and all matches are reported.
+With `-a` or `--all`, every agent (except specifically excluded ones, see below) is tested and all matches are reported.
 
 By default, both detection modes run, and the environment is scanned first.
 Pass `-m` or `--mode` to select the detection modes and their order:
@@ -69,15 +69,23 @@ Pass `-m` or `--mode` to select the detection modes and their order:
 * `-m proc -m env`: run both modes, process table first.
 * `-m env -m proc`: run both modes in the normal order (the same as not passing `-m` at all).
 
+Pass `-e` or `--exclude` to turn off individual detectors, in case you need to work around false positives:
+
+* `-e goose`: turn off the Goose detector.
+* `-e goose -e pi`: turn off the Goose and Pi detectors.
+
+The values are detector names, matched case-insensitively.
+
 Every option can also be set through an environment variable.
 The command line overrides the environment.
 
-| Option           | Variable           | Value                                |
-|------------------|--------------------|--------------------------------------|
-| `-a`/`--all`     | `ISTHISAI_ALL`     | a truthy value such as `1` or `true` |
-| `-m`/`--mode`    | `ISTHISAI_MODE`    | the mode names, whitespace-separated |
-| `-v`/`--verbose` | `ISTHISAI_VERBOSE` | a truthy value such as `1` or `true` |
-| `--debug`        | `ISTHISAI_DEBUG`   | a truthy value such as `1` or `true` |
+| Option           | Variable           | Value                                    |
+|------------------|--------------------|------------------------------------------|
+| `-a`/`--all`     | `ISTHISAI_ALL`     | a truthy value such as `1` or `true`     |
+| `-m`/`--mode`    | `ISTHISAI_MODE`    | the mode names, whitespace-separated     |
+| `-e`/`--exclude` | `ISTHISAI_EXCLUDE` | the detector names, whitespace-separated |
+| `-v`/`--verbose` | `ISTHISAI_VERBOSE` | a truthy value such as `1` or `true`     |
+| `--debug`        | `ISTHISAI_DEBUG`   | a truthy value such as `1` or `true`     |
 
 A falsy value such as `0` or `false` leaves the option off.
 `ISTHISAI_MODE="proc env"` is equivalent to `-m proc -m env`.
@@ -121,6 +129,8 @@ Pass `all=True` to test every known agent; `is_this_ai()` accepts the same param
 
 Both functions accept a `modes` parameter that selects the detection modes and their order, using the same values as the `-m`/`--mode` option.
 By default, both modes run, environment first.
+
+Both functions also accept an `exclude` parameter that names the detectors to turn off, using the same values as the `-e`/`--exclude` option.
 
 ## How it works
 
