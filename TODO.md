@@ -57,13 +57,6 @@ This can be overriden by setting the `-m` or `--mode` option in the CLI:
 - `-m proc -m env`: run both modes, but in reverse order
 - `-m env -m proc`: run modes in the normal order (this is equivalent to not passing `-m` at all)
 
-## Excluding detectors
-
-Individual detectors can be excluded (with `-e` or `--exclude`) to work around false positives:
-
-- `-e goose`: Turn off the Goose detector
-- `-e goose -e pi`: Turn off the Goose and Pi detectors
-
 ## Supported environments
 
 The library should reliably detect the following agent harnesses:
@@ -99,7 +92,6 @@ Every command line option corresponds to an environment variable:
 
 - `--all`: `ISTHISAI_ALL`
 - `-m`/`--mode`: `ISTHISAI_MODE`
-- `-e`/`--exclude`: `ISTHISAI_EXCLUDE`
 - `-v`/`--verbose`: `ISTHISAI_VERBOSE`
 - `--debug`: `ISTHISAI_DEBUG`
 
