@@ -2,8 +2,6 @@
 
 import re
 
-import pytest
-
 from isthisai.detector import (
     DETECTORS,
     AgentDetector,
@@ -14,9 +12,13 @@ from isthisai.detector.generic import GenericAgentDetector
 from isthisai.processes import ProcessInfo
 
 
-def test_agent_detector_is_abstract():
-    with pytest.raises(TypeError):
-        AgentDetector()
+def test_a_detector_without_markers_matches_nothing():
+    class _EmptyDetector(AgentDetector):
+        name = "empty"
+
+    detector = _EmptyDetector()
+    assert detector.detect_environment({}) is False
+    assert detector.detect_process({}) is False
 
 
 def test_registry_lists_every_detector():
@@ -86,16 +88,6 @@ class _RegexDetector(AgentDetector):
         ("NEEDLE_VERSION", re.compile("needle-\\d+")),
     )
 
-    def detect_environment(self, env):
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)
-
-    def detect_process(self, processes):
-        return False
-
 
 def test_a_detector_can_use_a_regex_expected_value():
     detector = _RegexDetector()
@@ -111,9 +103,6 @@ class _PatternDetector(AgentDetector):
     process_patterns: tuple[re.Pattern[str], ...] = (
         re.compile("needle-\\d+"),
     )
-
-    def detect_environment(self, env):
-        return False
 
 
 def test_process_patterns_match_names_and_basenames():

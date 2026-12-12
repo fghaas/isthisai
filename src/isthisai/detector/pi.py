@@ -14,7 +14,6 @@ from isthisai.detector import (
     AgentDetector,
     ExpectedValue,
     _check_process,
-    _check_variable,
 )
 from isthisai.processes import ProcessInfo
 
@@ -35,14 +34,6 @@ class PiDetector(AgentDetector):
         ("PI_SESSION_ID", None),
         ("PI_SESSION_FILE", None),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any Pi variable is set in ``env``."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)
 
     def detect_process(self, processes: Mapping[int, ProcessInfo]) -> bool:
         """Return True when the chain holds a Pi process."""

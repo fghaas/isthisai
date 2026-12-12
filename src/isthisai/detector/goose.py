@@ -7,9 +7,8 @@ named ``goose``, either directly or as a script.
 """
 
 import re
-from collections.abc import Mapping
 
-from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class GooseDetector(AgentDetector):
@@ -31,11 +30,3 @@ class GooseDetector(AgentDetector):
     process_patterns: tuple[re.Pattern[str], ...] = (
         re.compile("goose"),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any Goose variable is set in ``env``."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)

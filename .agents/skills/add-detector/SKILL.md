@@ -91,9 +91,8 @@ named ``example``, either directly or as a script.
 """
 
 import re
-from collections.abc import Mapping
 
-from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class ExampleDetector(AgentDetector):
@@ -117,14 +116,6 @@ class ExampleDetector(AgentDetector):
     process_patterns: tuple[re.Pattern[str], ...] = (
         re.compile("example"),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any Example variable is set in ``env``."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)
 ```
 
 Replace the placeholders with your discovered values, and keep the structure:
@@ -133,7 +124,7 @@ Replace the placeholders with your discovered values, and keep the structure:
   `None` matches any non-empty value, a string compares case-insensitively, and a compiled regular expression must fully match the value.
 - Every process identifier goes into the `process_patterns` tuple as a compiled regular expression.
   A pattern must fully match the process name, a command line token, or the basename of a command line token, with the case sensitivity given by its flags.
-- `detect_environment` checks every variable, and the default `detect_process` checks every process in the chain.
+- The default `detect_environment` checks every variable, and the default `detect_process` checks every process in the chain.
   Neither stops at the first match, so the DEBUG log records every test.
   A plain substring of an argument never matches, so an editor that merely opens a file named after you must not match.
 - When the patterns cannot express your identifiers, override `detect_process` and model it on `src/isthisai/detector/pi.py`, which combines a name check, a command line token check, and an interpreter check.

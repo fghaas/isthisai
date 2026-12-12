@@ -74,11 +74,11 @@ Each detected harness has its own detector module in `isthisai.detector`:
 - Pi: `isthisai.detector.pi`
 - generic agent indicators: `isthisai.detector.generic`
 
-Every detector implements the `AgentDetector` interface defined in `isthisai.detector`, which is also importable from `isthisai`.
-The interface's `detect_environment()` method scans the environment variables and `detect_process()` searches the process table.
+Every detector extends the `AgentDetector` base class defined in `isthisai.detector`, which is also importable from `isthisai`.
+Its `detect_environment()` method scans the environment variables and its `detect_process()` method searches the process table.
 
 ## Detector layout
 
-- `src/isthisai/detector/__init__.py`: the `AgentDetector` interface, the shared check helpers for environment variables and process patterns, and the `DETECTORS` registry.
+- `src/isthisai/detector/__init__.py`: the `AgentDetector` base class, the shared check helpers for environment variables and process patterns, and the `DETECTORS` registry.
 - `src/isthisai/detector/<harness>.py`: one module per harness; each detector records its environment variables in `variables` and its process identifiers in `process_patterns`; the current detectors cover OpenCode, Goose, Pi, and the generic `ai-agent` fallback.
 - `tests/test_detector_<harness>.py`: one test module per detector.

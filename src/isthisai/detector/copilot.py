@@ -6,9 +6,8 @@ lines identify the Copilot CLI or agent supervisor.
 """
 
 import re
-from collections.abc import Mapping
 
-from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class CopilotDetector(AgentDetector):
@@ -31,11 +30,3 @@ class CopilotDetector(AgentDetector):
         re.compile("copilot-agent-supervisor"),
         re.compile("copilotd-sandbox"),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any GitHub Copilot variable is set in env."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)

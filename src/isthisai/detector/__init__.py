@@ -1,16 +1,15 @@
-"""Interfaces and registry for agent harness detectors.
+"""Base class and registry for agent harness detectors.
 
 Every agent harness that isthisai can detect has its own detector module
 in this package.
-Each detector implements :class:`AgentDetector` with two checks: the
-environment variables the harness sets in the commands it runs, and
-the harness identifiers it leaves in the process table.
+Each detector extends :class:`AgentDetector`, which provides two
+checks: the environment variables the harness sets in the commands it
+runs, and the harness identifiers it leaves in the process table.
 """
 
 import logging
 import os
 import re
-from abc import ABC, abstractmethod
 from collections.abc import Mapping
 
 from isthisai.processes import ProcessInfo
@@ -24,14 +23,21 @@ logger = logging.getLogger("isthisai")
 ExpectedValue = str | re.Pattern[str] | None
 
 
-class AgentDetector(ABC):
-    """Interface that every agent harness detector implements.
+class AgentDetector:
+    """Base class that every agent harness detector extends.
 
     A detector is a pair of checks over the two detection inputs, the
     environment variables and the process table.
+    The base class implements both checks: :meth:`detect_environment`
+    scans the environment for the variables in :attr:`variables`, and
+    :meth:`detect_process` searches the process table for the patterns
+    in :attr:`process_patterns`.
     Both checks support regex matching: environment variables through
     their expected value, and processes through the detector's process
     patterns.
+    A detector whose harness needs more than attribute-driven checks
+    overrides either method; see
+    :class:`isthisai.detector.pi.PiDetector` for an example.
     """
 
     #: The name the detection reports for this harness.
@@ -41,6 +47,16 @@ class AgentDetector(ABC):
     #: specific detector matched.
     #: Fallback detectors are listed last in the registry.
     fallback: bool = False
+
+    #: Environment variables that identify a harness in the
+    #: environment, as (variable, expected value) pairs.
+    #: A pair matches when the variable is set to a non-empty value
+    #: that satisfies the expected value; see :data:`ExpectedValue`
+    #: for the matching rules.
+    #: The default :meth:`detect_environment` checks these pairs and
+    #: reports no match when this tuple is empty, without scanning
+    #: the environment.
+    variables: tuple[tuple[str, ExpectedValue], ...] = ()
 
     #: Compiled regular expressions that identify a harness in the
     #: process table.
@@ -52,9 +68,12 @@ class AgentDetector(ABC):
     #: the table.
     process_patterns: tuple[re.Pattern[str], ...] = ()
 
-    @abstractmethod
     def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Scan the environment for variables set by this harness.
+        """Scan the environment for this harness's variables.
+
+        A detector whose harness sets no environment variables keeps
+        :attr:`variables` empty; this method then reports no match
+        without scanning the environment.
 
         Args:
             env: The environment to inspect.
@@ -62,6 +81,13 @@ class AgentDetector(ABC):
         Returns:
             True when at least one matching variable is set.
         """
+        if not self.variables:
+            return False
+        matches = [
+            _check_variable(env, variable, expected, self.name)
+            for variable, expected in self.variables
+        ]
+        return any(matches)
 
     def detect_process(self, processes: Mapping[int, ProcessInfo]) -> bool:
         """Search the process table for this harness's process patterns.

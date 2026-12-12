@@ -8,9 +8,8 @@ as a script.
 """
 
 import re
-from collections.abc import Mapping
 
-from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class OpenCodeDetector(AgentDetector):
@@ -33,11 +32,3 @@ class OpenCodeDetector(AgentDetector):
         re.compile("opencode"),
         re.compile("opencode-.*"),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any OpenCode variable is set in ``env``."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)

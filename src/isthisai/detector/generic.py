@@ -5,9 +5,7 @@ environment variables, without a harness-specific value.
 These generic indicators have no signatures in the process table.
 """
 
-from collections.abc import Mapping
-
-from isthisai.detector import AgentDetector, ExpectedValue, _check_variable
+from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class GenericAgentDetector(AgentDetector):
@@ -28,11 +26,3 @@ class GenericAgentDetector(AgentDetector):
         ("AGENT", None),
         ("AI_AGENT", None),
     )
-
-    def detect_environment(self, env: Mapping[str, str]) -> bool:
-        """Return True when any generic agent variable is set in ``env``."""
-        matches = [
-            _check_variable(env, variable, expected, self.name)
-            for variable, expected in self.variables
-        ]
-        return any(matches)
