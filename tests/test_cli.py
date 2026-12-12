@@ -297,88 +297,6 @@ def test_cli_rejects_an_invalid_mode_value(clean_env, monkeypatch):
     assert "not one of" in result.stderr
 
 
-def test_cli_exclude_turns_off_a_detector(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    result = _runner().invoke(cli_module.main, ["-e", "goose"])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_turns_off_two_detectors(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    monkeypatch.setitem(os.environ, "PI_CODING_AGENT", "true")
-    result = _runner().invoke(cli_module.main, ["-e", "goose", "-e", "pi"])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_leaves_the_other_detectors_on(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    monkeypatch.setitem(os.environ, "OPENCODE", "1")
-    result = _runner().invoke(cli_module.main, ["-e", "goose", "-v"])
-    assert result.exit_code == 0
-    assert "INFO: detected agent harness: OpenCode" in result.stderr.splitlines()
-
-
-def test_cli_exclude_disables_the_fallback(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "AGENT", "1")
-    result = _runner().invoke(cli_module.main, ["-e", "ai-agent"])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_accepts_case_insensitive_names(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "OPENCODE", "1")
-    result = _runner().invoke(cli_module.main, ["-e", "OPENCODE"])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_option_comes_from_the_environment(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    monkeypatch.setitem(os.environ, "ISTHISAI_EXCLUDE", "goose")
-    result = _runner().invoke(cli_module.main, [])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_option_accepts_multiple_values(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    monkeypatch.setitem(os.environ, "PI_CODING_AGENT", "true")
-    monkeypatch.setitem(os.environ, "ISTHISAI_EXCLUDE", "goose pi")
-    result = _runner().invoke(cli_module.main, [])
-    assert result.exit_code == 1
-
-
-def test_cli_exclude_command_line_overrides_the_environment(
-    clean_env, monkeypatch
-):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "GOOSE_TERMINAL", "1")
-    monkeypatch.setitem(os.environ, "PI_CODING_AGENT", "true")
-    monkeypatch.setitem(os.environ, "ISTHISAI_EXCLUDE", "pi")
-    result = _runner().invoke(cli_module.main, ["-e", "goose", "-v"])
-    assert result.exit_code == 0
-    assert "INFO: detected agent harness: Pi" in result.stderr.splitlines()
-
-
-def test_cli_rejects_an_unknown_exclusion(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    result = _runner().invoke(cli_module.main, ["-e", "bogus"])
-    assert result.exit_code == 2
-    assert "not one of" in result.stderr
-
-
-def test_cli_rejects_an_invalid_exclude_value(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "ISTHISAI_EXCLUDE", "bogus")
-    result = _runner().invoke(cli_module.main, [])
-    assert result.exit_code == 2
-    assert "not one of" in result.stderr
-
-
 def test_main_module_invokes_the_cli_with_the_program_name(monkeypatch):
     calls = []
 
@@ -409,8 +327,6 @@ def test_cli_help_lists_all_options(clean_env, monkeypatch):
     assert "env var: ISTHISAI_MODE" in result.output
     assert "ISTHISAI_VERBOSE" in result.output
     assert "env var: ISTHISAI_DEBUG" in result.output
-    assert "-e, --exclude" in result.output
-    assert "env var: ISTHISAI_EXCLUDE" in result.output
 
 
 def test_cli_version(clean_env, monkeypatch):
