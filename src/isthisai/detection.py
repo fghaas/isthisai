@@ -33,6 +33,22 @@ def _resolve_modes(modes: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(modes))
 
 
+def _resolve_exclusions(exclude: tuple[str, ...]) -> tuple[str, ...]:
+    """Return the detector names to exclude, folded and deduplicated.
+
+    Names compare case-insensitively against the detector registry.
+
+    Raises:
+        ValueError: If ``exclude`` holds an unknown detector name.
+    """
+    known = {detector.name.casefold() for detector in DETECTORS}
+    folded = [name.casefold() for name in exclude]
+    unknown = [name for name in folded if name not in known]
+    if unknown:
+        raise ValueError(f"unknown detector name(s): {', '.join(unknown)}")
+    return tuple(dict.fromkeys(folded))
+
+
 @dataclass(frozen=True)
 class Detection:
     """The outcome of a detection run.
@@ -56,6 +72,7 @@ def detect(
     pid: int | None = None,
     all: bool = False,
     modes: tuple[str, ...] = (),
+    exclude: tuple[str, ...] = (),
 ) -> Detection:
     """Determine whether process ``pid`` runs inside an AI agent harness.
 
@@ -68,6 +85,8 @@ def detect(
 
     Every detector in :data:`isthisai.detector.DETECTORS` is applied in
     registry order, with the selected modes in the selected order.
+    Detectors named in ``exclude`` are skipped, including the generic
+    fallback.
     A detector whose harness is identified by one mode stops there
     and skips the remaining modes.
     A match in either input counts as detection.
@@ -87,6 +106,8 @@ def detect(
         modes: The detection modes to run, in order: ``"env"`` scans
             the environment, ``"proc"`` scans the process table.
             Defaults to both modes, environment first.
+        exclude: The names of the detectors to turn off, matched
+            case-insensitively against the detector names.
 
     Returns:
         A :class:`Detection` with the names of the harnesses that
@@ -94,19 +115,24 @@ def detect(
 
     Raises:
         ProcessTableError: If the process table cannot be read.
-        ValueError: If ``modes`` holds an unknown mode.
+        ValueError: If ``modes`` holds an unknown mode or ``exclude``
+            holds an unknown detector name.
     """
     if env is None:
         env = os.environ
     if pid is None:
         pid = os.getpid()
     run_modes = _resolve_modes(modes)
+    excluded = _resolve_exclusions(exclude)
     table = processes
     chain: Mapping[int, ProcessInfo] | None = None
     matched: list[str] = []
     for detector in DETECTORS:
         if not all and matched:
             break
+        if detector.name.casefold() in excluded:
+            logger.debug("skipping excluded detector %s", detector.name)
+            continue
         if detector.fallback and matched:
             logger.debug(
                 "skipping fallback detector %s: a specific harness was detected",
@@ -139,6 +165,7 @@ def is_this_ai(
     loglevel: int = logging.WARNING,
     all: bool = False,
     modes: tuple[str, ...] = (),
+    exclude: tuple[str, ...] = (),
 ) -> bool:
     """Return True when this process runs inside an AI agent harness.
 
@@ -153,13 +180,16 @@ def is_this_ai(
         modes: The detection modes to run, in order: ``"env"`` scans
             the environment, ``"proc"`` scans the process table.
             Defaults to both modes, environment first.
+        exclude: The names of the detectors to turn off, matched
+            case-insensitively against the detector names.
 
     Raises:
         ProcessTableError: If the process table cannot be read.
-        ValueError: If ``modes`` holds an unknown mode.
+        ValueError: If ``modes`` holds an unknown mode or ``exclude``
+            holds an unknown detector name.
     """
     logger.setLevel(loglevel)
-    result = detect(all=all, modes=modes)
+    result = detect(all=all, modes=modes, exclude=exclude)
     if result.is_ai:
         logger.info("detected agent harness: %s", ", ".join(result.harnesses))
     else:
