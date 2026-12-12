@@ -186,7 +186,7 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 
 | Name     | Repository                                                  | Reference docs                                                 |
 |----------|-------------------------------------------------------------|----------------------------------------------------------------|
-| OpenCode | [anomalyco/opencode](https://github.com/anomalyco/opencode) | [opencode-tutorial.com](https://opencode-tutorial.com/en/docs) |
+| OpenCode | [anomalyco/opencode](https://github.com/anomalyco/opencode) | [opencode.ai](https://opencode.ai/docs) |
 | Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
 | Pi       | [earendil-works/pi](https://github.com/earendil-works/pi)   | [pi.dev](https://pi.dev/docs/latest)                           |
 
