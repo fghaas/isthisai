@@ -148,6 +148,10 @@ The generic `AGENT` and `AI_AGENT` indicators are tested only as a fallback, whe
 | Pi       | `PI_SESSION_FILE`     | the session file path |
 | GitHub Copilot | `COPILOT_CLI`   | `1`                   |
 | GitHub Copilot | `COPILOT_AGENT_SESSION_ID` | the session id |
+| Claude Code | `CLAUDECODE` | `1` |
+| Claude Code | `CLAUDE_CODE_ENTRYPOINT` | the entrypoint, such as `cli` |
+| Claude Code | `CLAUDE_CODE_SESSION_ID` | the session id |
+| Claude Code | `AI_AGENT` | `claude-code`, optionally followed by a version suffix (as in `claude-code_2-1-332_agent`) |
 | any      | `AGENT`               | any non-empty value   |
 | any      | `AI_AGENT`            | any non-empty value   |
 
@@ -166,6 +170,7 @@ The parent chain of the current process is walked and every process in it is che
 | Goose    | executable name `goose`                                                                                                                   |
 | Pi       | executable name `pi`, a command line containing `pi-coding-agent`, or a script named `pi` run by a JS interpreter (`node`, `bun`, `deno`) |
 | GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
+| Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
 
 Process identifiers can be regular expressions, which must fully match the process name, a command line token, or the basename of a command line token, with the case sensitivity given by their flags.
 Only ancestors of the current process are considered, so a harness that runs elsewhere on the same host does not count.
@@ -181,6 +186,7 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 | Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
 | Pi       | [earendil-works/pi](https://github.com/earendil-works/pi)   | [pi.dev](https://pi.dev/docs/latest)                           |
 | GitHub Copilot | [github/copilot-cli](https://github.com/github/copilot-cli) | [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli) |
+| Claude Code | [anthropics/claude-code](https://github.com/anthropics/claude-code) | [code.claude.com](https://code.claude.com/docs) |
 
 ## Limitations
 

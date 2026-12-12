@@ -27,6 +27,7 @@ def test_registry_lists_every_detector():
         "OpenCode",
         "Pi",
         "goose",
+        "Claude Code",
         "ai-agent",
     ]
 
