@@ -2,6 +2,6 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## Version 0.1.0 (2026-12-12)
 
 - Initial release of `isthisai`.
