@@ -32,17 +32,21 @@ The library must consider the following inputs:
 
 ## Library organization
 
-Every agent being detected has its own module in `isthisai.detectors`:
+Every agent being detected has its own module in `isthisai.detector`:
 
 - OpenCode: `isthisai.detector.opencode`
 - Goose: `isthisai.detector.goose`
 - Pi: `isthisai.detector.pi`
 - etc.
 
-Every detector implements the `AgentDetector` interface, defined in `src/isthisai/detector/__init.py__`, that defines the following methods:
+Every detector extends the `AgentDetector` base class, defined in `src/isthisai/detector/__init__.py`, which implements the following check methods:
 
-- `detect_environment()`: scan the environment for matching variables
-- `detect_process()`: search the process table for matching process names
+- `detect_environment()`: scan the environment for the detector's `variables`
+- `detect_process()`: search the process table for the detector's `process_patterns`
+
+A detector only declares its `name`, `variables`, and `process_patterns`, and overrides a check method only when the defaults do not fit.
+
+The `DETECTORS` tuple in that module lists every detector, with the generic fallback detector last.
 
 For both detection modes, it supports regex matching.
 
