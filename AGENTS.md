@@ -30,6 +30,8 @@ Entry point is **`tox`**.
   Commits MUST NOT be made with `git commit --no-verify`.
 - Every agent-assisted change (a human leads, the agent helps) MUST include `Assisted-by: <tool>/<model>` in its commit message.
 - Every agent-generated change (the agent does the work) MUST include `Generated-by: <tool>/<model>` in its commit message.
+- Commit messages MUST NOT use a `Co-authored-by` line to identify the coding agent.
+- Commit messages MUST NOT include any other agent-injected metadata.
 
 ## Changelog
 
