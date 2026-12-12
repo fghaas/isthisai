@@ -200,24 +200,15 @@ def test_cli_all_option_comes_from_the_environment(clean_env, monkeypatch):
     assert "INFO: detected agent harness: OpenCode, Pi" in result.stderr.splitlines()
 
 
-def test_cli_mode_option_comes_from_the_environment(clean_env, monkeypatch):
+@pytest.mark.parametrize("value", ["proc", "proc env", "bogus"])
+def test_cli_mode_env_var_is_ignored(clean_env, monkeypatch, value):
     _patch_table(monkeypatch, {})
     monkeypatch.setitem(os.environ, "OPENCODE", "1")
-    monkeypatch.setitem(os.environ, "ISTHISAI_MODE", "proc")
-    result = _runner().invoke(cli_module.main, [])
-    assert result.exit_code == 1
-
-
-def test_cli_mode_option_accepts_multiple_values(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "OPENCODE", "1")
-    monkeypatch.setitem(os.environ, "ISTHISAI_MODE", "proc env")
+    monkeypatch.setitem(os.environ, "ISTHISAI_MODE", value)
     result = _runner().invoke(cli_module.main, ["-v"])
     assert result.exit_code == 0
-    lines = result.stderr.splitlines()
-    assert lines.index("INFO: checking the process table for OpenCode") < lines.index(
-        "INFO: checking environment variables for OpenCode"
-    )
+    assert "INFO: checking environment variables for OpenCode" in result.stderr
+    assert "checking the process table for OpenCode" not in result.stderr
 
 
 def test_cli_verbose_option_comes_from_the_environment(clean_env, monkeypatch):
@@ -259,16 +250,6 @@ def test_cli_falsy_env_values_leave_the_defaults(clean_env, monkeypatch):
     assert result.stderr == ""
 
 
-def test_cli_command_line_overrides_the_environment(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "OPENCODE", "1")
-    monkeypatch.setitem(os.environ, "ISTHISAI_MODE", "proc")
-    result = _runner().invoke(cli_module.main, ["-m", "env", "-v"])
-    assert result.exit_code == 0
-    assert "INFO: checking environment variables for OpenCode" in result.stderr
-    assert "checking the process table for OpenCode" not in result.stderr
-
-
 def test_cli_loglevel_command_line_overrides_the_environment(
     clean_env, monkeypatch, caplog
 ):
@@ -287,14 +268,6 @@ def test_cli_rejects_an_invalid_all_value(clean_env, monkeypatch):
     result = _runner().invoke(cli_module.main, [])
     assert result.exit_code == 2
     assert "not a valid boolean" in result.stderr
-
-
-def test_cli_rejects_an_invalid_mode_value(clean_env, monkeypatch):
-    _patch_table(monkeypatch, {})
-    monkeypatch.setitem(os.environ, "ISTHISAI_MODE", "bogus")
-    result = _runner().invoke(cli_module.main, [])
-    assert result.exit_code == 2
-    assert "not one of" in result.stderr
 
 
 def test_main_module_invokes_the_cli_with_the_program_name(monkeypatch):
@@ -324,9 +297,9 @@ def test_cli_help_lists_all_options(clean_env, monkeypatch):
     assert "-v, --verbose" in result.output
     assert "--debug" in result.output
     assert "env var: ISTHISAI_ALL" in result.output
-    assert "env var: ISTHISAI_MODE" in result.output
     assert "ISTHISAI_VERBOSE" in result.output
     assert "env var: ISTHISAI_DEBUG" in result.output
+    assert "ISTHISAI_MODE" not in result.output
 
 
 def test_cli_version(clean_env, monkeypatch):

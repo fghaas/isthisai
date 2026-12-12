@@ -7,6 +7,8 @@ All notable changes to this project are documented in this file.
 - Add GitHub Copilot harness detection.
 - Make `AgentDetector` a concrete base class that implements `detect_environment()` over the detector's `variables` and `detect_process()` over its `process_patterns`.
   A detector now only declares its markers, and overrides a check method only when the defaults do not fit.
+- Stop reading the `ISTHISAI_MODE` environment variable.
+  `-m`/`--mode` is now settable only on the command line.
 
 ## Version 0.2.0 (2026-12-12)
 

@@ -38,8 +38,6 @@ def _program_name() -> str:
     multiple=True,
     default=(),
     type=click.Choice(["env", "proc"]),
-    envvar="ISTHISAI_MODE",
-    show_envvar=True,
     help="Detection mode to run; pass multiple times to set their order.",
 )
 @click.option(
@@ -70,8 +68,9 @@ def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
     detection modes run, environment first; -m/--mode selects the
     modes and their order. With -v/--verbose the checks performed and
     the result, and with --debug every individual test, are logged to
-    stderr. Every option can also be set through its ISTHISAI_*
-    environment variable; the command line overrides the environment.
+    stderr. The --all, --verbose, and --debug options can also be set
+    through their ISTHISAI_* environment variables; the command line
+    overrides the environment.
     Any error condition results in an exit code of 2 or greater.
     """
     handler = logging.StreamHandler()

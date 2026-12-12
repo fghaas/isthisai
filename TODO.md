@@ -92,10 +92,9 @@ For the `isthisai` CLI,
 
 ## Environment variables
 
-Every command line option corresponds to an environment variable:
+Several command line options correspond to an environment variable:
 
 - `--all`: `ISTHISAI_ALL`
-- `-m`/`--mode`: `ISTHISAI_MODE`
 - `-v`/`--verbose`: `ISTHISAI_VERBOSE`
 - `--debug`: `ISTHISAI_DEBUG`
 

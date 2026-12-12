@@ -69,18 +69,16 @@ Pass `-m` or `--mode` to select the detection modes and their order:
 * `-m proc -m env`: run both modes, process table first.
 * `-m env -m proc`: run both modes in the normal order (the same as not passing `-m` at all).
 
-Every option can also be set through an environment variable.
+Several options can also be set through an environment variable.
 The command line overrides the environment.
 
 | Option           | Variable           | Value                                |
 |------------------|--------------------|--------------------------------------|
 | `-a`/`--all`     | `ISTHISAI_ALL`     | a truthy value such as `1` or `true` |
-| `-m`/`--mode`    | `ISTHISAI_MODE`    | the mode names, whitespace-separated |
 | `-v`/`--verbose` | `ISTHISAI_VERBOSE` | a truthy value such as `1` or `true` |
 | `--debug`        | `ISTHISAI_DEBUG`   | a truthy value such as `1` or `true` |
 
 A falsy value such as `0` or `false` leaves the option off.
-`ISTHISAI_MODE="proc env"` is equivalent to `-m proc -m env`.
 
 ## Python API
 
