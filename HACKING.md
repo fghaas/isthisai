@@ -73,6 +73,7 @@ Each detected harness has its own detector module in `isthisai.detector`:
 - Goose: `isthisai.detector.goose`
 - Pi: `isthisai.detector.pi`
 - Claude Code: `isthisai.detector.claudecode`
+- Mistral Vibe: `isthisai.detector.vibe`
 - generic agent indicators: `isthisai.detector.generic`
 
 Every detector extends the `AgentDetector` base class defined in `isthisai.detector`, which is also importable from `isthisai`.
@@ -81,5 +82,5 @@ Its `detect_environment()` method scans the environment variables and its `detec
 ## Detector layout
 
 - `src/isthisai/detector/__init__.py`: the `AgentDetector` base class, the shared check helpers for environment variables and process patterns, and the `DETECTORS` registry.
-- `src/isthisai/detector/<harness>.py`: one module per harness; each detector records its environment variables in `variables` and its process identifiers in `process_patterns`; the current detectors cover OpenCode, Goose, Pi, Claude Code, and the generic `ai-agent` fallback.
+- `src/isthisai/detector/<harness>.py`: one module per harness; each detector records its environment variables in `variables` and its process identifiers in `process_patterns`; the current detectors cover OpenCode, Goose, Pi, Claude Code, Mistral Vibe, and the generic `ai-agent` fallback.
 - `tests/test_detector_<harness>.py`: one test module per detector.

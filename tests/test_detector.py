@@ -28,6 +28,7 @@ def test_registry_lists_every_detector():
         "goose",
         "GitHub Copilot",
         "Claude Code",
+        "Mistral Vibe",
         "ai-agent",
     ]
 

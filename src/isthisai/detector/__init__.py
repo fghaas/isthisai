@@ -178,6 +178,7 @@ from isthisai.detector.goose import GooseDetector  # noqa: E402
 from isthisai.detector.generic import GenericAgentDetector  # noqa: E402
 from isthisai.detector.opencode import OpenCodeDetector  # noqa: E402
 from isthisai.detector.pi import PiDetector  # noqa: E402
+from isthisai.detector.vibe import VibeDetector  # noqa: E402
 
 #: All detectors, in the order they are applied.
 DETECTORS: tuple[AgentDetector, ...] = (
@@ -186,6 +187,7 @@ DETECTORS: tuple[AgentDetector, ...] = (
     GooseDetector(),
     CopilotDetector(),
     ClaudeCodeDetector(),
+    VibeDetector(),
     GenericAgentDetector(),
 )
 
