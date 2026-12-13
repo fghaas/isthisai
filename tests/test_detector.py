@@ -23,10 +23,10 @@ def test_a_detector_without_markers_matches_nothing():
 
 def test_registry_lists_every_detector():
     assert [detector.name for detector in DETECTORS] == [
-        "GitHub Copilot",
         "OpenCode",
         "Pi",
         "goose",
+        "GitHub Copilot",
         "Claude Code",
         "ai-agent",
     ]

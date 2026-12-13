@@ -100,8 +100,6 @@ def test_phase_checks_and_result_are_logged_at_info(
     is_this_ai(loglevel=logging.DEBUG)
     info = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
     assert info == [
-        "checking environment variables for GitHub Copilot",
-        "checking the process table for GitHub Copilot",
         "checking environment variables for OpenCode",
         "detected agent harness: OpenCode",
     ]
