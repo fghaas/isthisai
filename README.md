@@ -69,16 +69,17 @@ Pass `-m` or `--mode` to select the detection modes and their order:
 * `-m proc -m env`: run both modes, process table first.
 * `-m env -m proc`: run both modes in the normal order (the same as not passing `-m` at all).
 
-Several options can also be set through an environment variable.
-The command line overrides the environment.
+Several options can also be set through an environment variable:
 
-| Option           | Variable           | Value                                |
-|------------------|--------------------|--------------------------------------|
-| `-a`/`--all`     | `ISTHISAI_ALL`     | a truthy value such as `1` or `true` |
-| `-v`/`--verbose` | `ISTHISAI_VERBOSE` | a truthy value such as `1` or `true` |
-| `--debug`        | `ISTHISAI_DEBUG`   | a truthy value such as `1` or `true` |
+| Option           | Variable           |
+|------------------|--------------------|
+| `-a`/`--all`     | `ISTHISAI_ALL`     |
+| `-v`/`--verbose` | `ISTHISAI_VERBOSE` |
+| `--debug`        | `ISTHISAI_DEBUG`   |
 
-A falsy value such as `0` or `false` leaves the option off.
+A truthy value such as `1` or `true` enables the option; a falsy value such as `0` or `false` leaves it off.
+
+If a command-line argument conflicts with an environment variable, the command-line argument wins.
 
 ## Python API
 
@@ -119,6 +120,9 @@ Pass `all=True` to test every known agent; `is_this_ai()` accepts the same param
 
 Both functions accept a `modes` parameter that selects the detection modes and their order, using the same values as the `-m`/`--mode` option.
 By default, both modes run, environment first.
+
+Note that the library call does *not* honour the `ISTHISAI_*` environment variables.
+This is deliberate: when invoking the library call, the caller is expected to define the configuration.
 
 ## How it works
 
