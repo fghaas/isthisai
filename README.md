@@ -194,6 +194,12 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
   A harness that removes its markers may go undetected.
 * Generic markers such as `AGENT` can produce a false positive if a non-harness process sets them.
 
+## A note on naming, and related projects
+
+This was originally called `amiai`, being inspired by Jess Frazelle's [`amicontained`](https://github.com/genuinetools/amicontained), but then I found out that [`amiai`](https://pypi.org/project/amiai/) already existed on PyPI, so `isthisai` it is.
+
+If your codebase is JavaScript/TypeScript/Node.js rather than Python, you may want to checkout [`am-i-vibing`](https://github.com/ascorbic/am-i-vibing) instead.
+
 ## License
 
 Copyright 2026 Florian Haas and contributors (see [CONTRIBUTORS.md](CONTRIBUTORS.md))
