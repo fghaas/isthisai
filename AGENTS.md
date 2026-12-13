@@ -15,7 +15,12 @@ For temporary files, use `.ai/tmp` (gitignored).
 
 ## Self-detection
 
-isthisai should detect every agent harness, so check whether a detector exists for the agent harness you currently run in.
+At the start of a new session, check whether a detector exists for the agent harness you currently run in:
+
+```shell
+tox -e isthisai -- --debug
+```
+
 When no detector exists, propose creating one with the `add-detector` skill (`.agents/skills/add-detector/SKILL.md`) on a separate topic branch.
 You MUST wait for the user's confirmation before proceeding.
 
