@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Add T3 Code harness detection.
+  T3 Code runs other agents, such as Claude Code or Codex; its detector reports the T3 Code harness, not the agent it runs.
 - Stop supporting the env-only detection mode.
   Running `isthisai -m env`, or passing `modes=("env",)` to `detect()` or `is_this_ai()`, now raises an error.
 
