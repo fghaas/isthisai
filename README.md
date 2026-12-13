@@ -64,10 +64,11 @@ With `-a` or `--all`, every known agent is tested and all matches are reported.
 By default, both detection modes run, and the environment is scanned first.
 Pass `-m` or `--mode` to select the detection modes and their order:
 
-* `-m env`: scan environment variables only.
 * `-m proc`: scan the process table only.
 * `-m proc -m env`: run both modes, process table first.
 * `-m env -m proc`: run both modes in the normal order (the same as not passing `-m` at all).
+
+Running *only* the environment detector (just `-m env`) is not supported.
 
 Several options can also be set through an environment variable:
 

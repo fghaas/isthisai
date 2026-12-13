@@ -151,10 +151,11 @@ def _opencode_table():
     }
 
 
-def test_cli_mode_env_only_ignores_processes(clean_env, monkeypatch):
+def test_cli_rejects_the_env_only_mode(clean_env, monkeypatch):
     _patch_table(monkeypatch, _opencode_table())
     result = _runner().invoke(cli_module.main, ["-m", "env"])
-    assert result.exit_code == 1
+    assert result.exit_code == 2
+    assert "not supported" in result.stderr
 
 
 def test_cli_mode_proc_only_ignores_the_environment(clean_env, monkeypatch):

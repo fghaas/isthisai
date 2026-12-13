@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- Stop supporting the env-only detection mode.
+  Running `isthisai -m env`, or passing `modes=("env",)` to `detect()` or `is_this_ai()`, now raises an error.
+
 ## Version 0.3.0 (2026-12-13)
 
 - Add GitHub Copilot harness detection.

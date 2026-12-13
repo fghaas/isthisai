@@ -23,14 +23,22 @@ def _resolve_modes(modes: tuple[str, ...]) -> tuple[str, ...]:
     Duplicates keep their first position.
 
     Raises:
-        ValueError: If ``modes`` holds an unknown mode.
+        ValueError: If ``modes`` holds an unknown mode, or omits the
+            process table mode. Running only the environment detector
+            is not supported.
     """
     unknown = [mode for mode in modes if mode not in _MODES]
     if unknown:
         raise ValueError(f"unknown detection mode(s): {', '.join(unknown)}")
     if not modes:
         return _MODES
-    return tuple(dict.fromkeys(modes))
+    unique = tuple(dict.fromkeys(modes))
+    if "proc" not in unique:
+        raise ValueError(
+            "running only the environment detector is not supported;"
+            " add the 'proc' mode"
+        )
+    return unique
 
 
 @dataclass(frozen=True)
@@ -86,7 +94,8 @@ def detect(
             detected harness.
         modes: The detection modes to run, in order: ``"env"`` scans
             the environment, ``"proc"`` scans the process table.
-            Defaults to both modes, environment first.
+            Defaults to both modes, environment first. Running only
+            the environment detector is not supported.
 
     Returns:
         A :class:`Detection` with the names of the harnesses that
@@ -94,7 +103,8 @@ def detect(
 
     Raises:
         ProcessTableError: If the process table cannot be read.
-        ValueError: If ``modes`` holds an unknown mode.
+        ValueError: If ``modes`` holds an unknown mode, or omits the
+            process table mode.
     """
     if env is None:
         env = os.environ
@@ -152,11 +162,13 @@ def is_this_ai(
             detected harness.
         modes: The detection modes to run, in order: ``"env"`` scans
             the environment, ``"proc"`` scans the process table.
-            Defaults to both modes, environment first.
+            Defaults to both modes, environment first. Running only
+            the environment detector is not supported.
 
     Raises:
         ProcessTableError: If the process table cannot be read.
-        ValueError: If ``modes`` holds an unknown mode.
+        ValueError: If ``modes`` holds an unknown mode, or omits the
+            process table mode.
     """
     logger.setLevel(loglevel)
     result = detect(all=all, modes=modes)

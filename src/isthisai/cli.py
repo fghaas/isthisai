@@ -66,7 +66,8 @@ def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
     otherwise. By default, detection stops at the first harness that
     matches; -a/--all tests every known agent. By default, both
     detection modes run, environment first; -m/--mode selects the
-    modes and their order. With -v/--verbose the checks performed and
+    modes and their order. Running only the environment detector is
+    not supported. With -v/--verbose the checks performed and
     the result, and with --debug every individual test, are logged to
     stderr. The --all, --verbose, and --debug options can also be set
     through their ISTHISAI_* environment variables; the command line
@@ -79,6 +80,9 @@ def main(all: bool, loglevel: int, modes: tuple[str, ...]) -> None:
     try:
         is_ai = is_this_ai(loglevel=loglevel, all=all, modes=modes)
     except IsThisAiError as exc:
+        click.echo(f"{_program_name()}: {exc}", err=True)
+        raise SystemExit(2) from exc
+    except ValueError as exc:
         click.echo(f"{_program_name()}: {exc}", err=True)
         raise SystemExit(2) from exc
     except Exception as exc:
