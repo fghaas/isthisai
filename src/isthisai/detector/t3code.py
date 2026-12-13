@@ -7,18 +7,23 @@ agent's own detector reports the agent.
 
 T3 Code passes its server environment, including T3CODE_CLI_PATH and
 T3CODE_DESKTOP_HOST_SCOPE, to the agents it starts.
-Its integrated terminal strips every ``T3CODE_*`` variable except
-T3CODE_THREAD_ID, so those two variables only appear in agent
-sessions, while T3CODE_THREAD_ID also appears in a human's terminal.
-For the same reason, the detector checks no process identifiers: the
-T3 Code app is an ancestor of a human's terminal, too.
+In the process table, the T3 Code desktop app, named ``T3 Code`` or
+``T3 Code (Beta)``, is an ancestor of every agent it runs.
+
+The app is also an ancestor of a shell in its integrated terminal,
+where a human types; that terminal only keeps T3CODE_THREAD_ID of the
+``T3CODE_*`` variables.
+So the environment check matches agent sessions only, while the
+process check matches the integrated terminal, too.
 """
+
+import re
 
 from isthisai.detector import AgentDetector, ExpectedValue
 
 
 class T3CodeDetector(AgentDetector):
-    """Detect the T3 Code harness in the environment."""
+    """Detect the T3 Code harness in the environment and process table."""
 
     name = "T3 Code"
 
@@ -27,4 +32,11 @@ class T3CodeDetector(AgentDetector):
     variables: tuple[tuple[str, ExpectedValue], ...] = (
         ("T3CODE_CLI_PATH", None),
         ("T3CODE_DESKTOP_HOST_SCOPE", None),
+    )
+
+    #: Process patterns that identify the T3 Code desktop app; a pattern
+    #: must fully match the process name, a command line token, or the
+    #: basename of a command line token.
+    process_patterns: tuple[re.Pattern[str], ...] = (
+        re.compile(r"T3 Code( \(Beta\))?"),
     )

@@ -42,8 +42,23 @@ def test_unmatching_environment(env):
 @pytest.mark.parametrize(
     ("name", "cmdline"),
     [
-        ("T3 Code (Beta)", "/Applications/T3 Code (Beta).app/T3 Code"),
+        (
+            "T3 Code (Beta)",
+            "/Applications/T3 Code (Beta).app/Contents/MacOS/T3 Code (Beta)",
+        ),
+        ("T3 Code", "/Applications/T3 Code.app/Contents/MacOS/T3 Code"),
+    ],
+)
+def test_matching_process(name, cmdline):
+    table = {100: ProcessInfo(100, 1, name, cmdline)}
+    assert detector.detect_process(table) is True
+
+
+@pytest.mark.parametrize(
+    ("name", "cmdline"),
+    [
         ("t3", "t3 thread read"),
+        ("T3 Code Helper", "T3 Code Helper --type=renderer"),
         ("vim", "vim t3code.md"),
     ],
 )
