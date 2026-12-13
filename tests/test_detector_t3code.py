@@ -47,6 +47,8 @@ def test_unmatching_environment(env):
             "/Applications/T3 Code (Beta).app/Contents/MacOS/T3 Code (Beta)",
         ),
         ("T3 Code", "/Applications/T3 Code.app/Contents/MacOS/T3 Code"),
+        ("t3code", "/usr/bin/t3code --no-sandbox"),
+        ("t3", "/opt/T3 Code (Beta)/t3code --require app.asar/apps/server"),
     ],
 )
 def test_matching_process(name, cmdline):
