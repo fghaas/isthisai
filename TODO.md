@@ -56,10 +56,11 @@ By default, both detection modes are on, with the environment being scanned firs
 
 This can be overriden by setting the `-m` or `--mode` option in the CLI:
 
-- `-m env`: scan environment variables only
 - `-m proc`: scan the process table only
 - `-m proc -m env`: run both modes, but in reverse order
 - `-m env -m proc`: run modes in the normal order (this is equivalent to not passing `-m` at all)
+
+Running *only* the environment detector (i.e. running just `-m env`) is not supported.
 
 ## Supported environments
 
@@ -82,8 +83,8 @@ Detection stops at the first detected agent harness, unless invoked with the `-a
 `is_this_ai()` contains a parameter named `loglevel`, mapping to log levels as understood by `logging.setLevel()`.
 
 - The default log level is `logging.WARNING`.
-- The method logs the detected agent harness with `logging.INFO`.
-- The method additionally logs every test performed and heuristic applied with `logging.DEBUG`.
+- The method logs the checks it performs and the detected agent harnesses with `logging.INFO`.
+- The method additionally logs every individual test performed and heuristic applied with `logging.DEBUG`.
 
 For the `isthisai` CLI,
 
