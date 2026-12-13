@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## Version 0.4.0 (2026-12-13)
 
 - Add T3 Code harness detection.
   T3 Code runs other agents, such as Claude Code or Codex; its detector reports the T3 Code harness, not the agent it runs.
