@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
   Without `click`, the `isthisai` commands report how to install the CLI and terminate with exit code 2.
 - Add Antigravity harness detection.
 - Add Grok Build (Cursor) harness detection.
+- Add Codex harness detection.
 
 ## Version 0.4.0 (2026-12-13)
 
