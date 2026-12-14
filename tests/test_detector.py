@@ -30,6 +30,7 @@ def test_registry_lists_every_detector():
         "Claude Code",
         "T3 Code",
         "Antigravity",
+        "Codex",
         "ai-agent",
     ]
 

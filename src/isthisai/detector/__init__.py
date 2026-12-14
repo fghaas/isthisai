@@ -174,6 +174,7 @@ def _check_process(
 
 from isthisai.detector.antigravity import AntigravityDetector  # noqa: E402
 from isthisai.detector.claudecode import ClaudeCodeDetector  # noqa: E402
+from isthisai.detector.codex import CodexDetector  # noqa: E402
 from isthisai.detector.copilot import CopilotDetector  # noqa: E402
 from isthisai.detector.goose import GooseDetector  # noqa: E402
 from isthisai.detector.generic import GenericAgentDetector  # noqa: E402
@@ -190,6 +191,7 @@ DETECTORS: tuple[AgentDetector, ...] = (
     ClaudeCodeDetector(),
     T3CodeDetector(),
     AntigravityDetector(),
+    CodexDetector(),
     GenericAgentDetector(),
 )
 
