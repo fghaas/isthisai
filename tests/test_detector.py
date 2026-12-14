@@ -29,6 +29,7 @@ def test_registry_lists_every_detector():
         "GitHub Copilot",
         "Claude Code",
         "T3 Code",
+        "Antigravity",
         "ai-agent",
     ]
 
