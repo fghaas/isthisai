@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- Add Gemini CLI harness detection.
+  Gemini CLI sets `GEMINI_CLI` and related environment variables in the commands it runs.
+
 ## Version 0.4.0 (2026-12-13)
 
 - Add T3 Code harness detection.
