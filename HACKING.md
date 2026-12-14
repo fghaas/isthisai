@@ -75,6 +75,7 @@ Each detected harness has its own detector module in `isthisai.detector`:
 - Antigravity: `isthisai.detector.antigravity`
 - Claude Code: `isthisai.detector.claudecode`
 - Codex: `isthisai.detector.codex`
+- Gemini CLI: `isthisai.detector.geminicli`
 - Goose: `isthisai.detector.goose`
 - Grok Build (Cursor): `isthisai.detector.grokbuild`
 - OpenCode: `isthisai.detector.opencode`

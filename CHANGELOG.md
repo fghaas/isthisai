@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 - Add Antigravity harness detection.
 - Add Grok Build (Cursor) harness detection.
 - Add Codex harness detection.
+- Add Gemini CLI harness detection.
 
 ## Version 0.4.0 (2026-12-13)
 

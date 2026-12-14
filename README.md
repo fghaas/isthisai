@@ -157,6 +157,8 @@ The generic `AGENT` and `AI_AGENT` indicators are tested only as a fallback, whe
 | Claude Code | `CLAUDE_CODE_SESSION_ID` | the session id |
 | Codex | `CODEX_SESSION_ID` | the session ID |
 | Codex | `CODEX_THREAD_ID` | the thread ID |
+| Gemini CLI | `GEMINI_CLI` | `1` |
+| Gemini CLI | `GEMINI_CLI_NO_RELAUNCH` | any non-empty value |
 | GitHub Copilot | `COPILOT_AGENT_SESSION_ID` | the session id |
 | GitHub Copilot | `COPILOT_CLI`   | `1`                   |
 | Goose    | `AGENT_SESSION_ID`    | the session id        |
@@ -192,6 +194,7 @@ The parent chain of the current process is walked and every process in it is che
 | Antigravity | process name `Antigravity` on macOS, executable name `antigravity` on Linux, or `language_server` invoked with `antigravity` in its command line |
 | Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
 | Codex | process name `codex` or `codex.exe` |
+| Gemini CLI | executable name `gemini`, `gemini-cli`, or `.gemini-wrapped`, a command line containing `gemini-cli`, or a script named `gemini` run by a JS interpreter (`node`, `bun`, `deno`) |
 | GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
 | Goose    | executable name `goose`                                                                                                                   |
 | Grok Build (Cursor) | executable name `Cursor` / `cursor` / `Cursor.exe` (case-insensitive), `cursor-agent`, or a command line path containing `cursor-agent` (Node CLI wrapper on Windows) |
@@ -212,6 +215,7 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 | Antigravity | [google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli) | [antigravity.google/docs](https://antigravity.google/docs) |
 | Claude Code | [anthropics/claude-code](https://github.com/anthropics/claude-code) | [code.claude.com](https://code.claude.com/docs) |
 | Codex | [openai/codex](https://github.com/openai/codex) | [Codex documentation](https://developers.openai.com/codex/) |
+| Gemini CLI | [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) | [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) |
 | GitHub Copilot | [github/copilot-cli](https://github.com/github/copilot-cli) | [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli) |
 | Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
 | Grok Build (Cursor) | [cursor.com](https://cursor.com) | [docs.grok.com](https://docs.grok.com/build/agents-window/agent/tools/terminal) |

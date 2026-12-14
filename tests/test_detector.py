@@ -29,6 +29,7 @@ def test_registry_lists_every_detector():
         "Grok Build (Cursor)",
         "GitHub Copilot",
         "Claude Code",
+        "Gemini CLI",
         "T3 Code",
         "Antigravity",
         "Codex",

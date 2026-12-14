@@ -29,6 +29,8 @@ def test_clean_environment_and_chain_are_not_ai(plain_table):
         ({"PI_CODING_AGENT": "true"}, "Pi"),
         ({"PI_SESSION_ID": "pi_abc"}, "Pi"),
         ({"PI_SESSION_FILE": "/tmp/sessions/pi.jsonl"}, "Pi"),
+        ({"GEMINI_CLI": "1"}, "Gemini CLI"),
+        ({"GEMINI_CLI_NO_RELAUNCH": "true"}, "Gemini CLI"),
         ({"AGENT": "1"}, "ai-agent"),
         ({"AI_AGENT": "brand-new-agent"}, "ai-agent"),
     ],
@@ -105,6 +107,14 @@ def test_pi_process_detected_via_script(plain_table, make_process):
     table[100] = make_process(100, 50, "bash", "bash -c true")
     result = detect(env={}, processes=table, pid=200)
     assert result.harnesses == ("Pi",)
+
+
+def test_geminicli_process_in_chain_is_detected(plain_table, make_process):
+    table = dict(plain_table)
+    table[50] = make_process(50, 1, "node", "node /opt/homebrew/bin/gemini")
+    table[100] = make_process(100, 50, "bash", "bash -c true")
+    result = detect(env={}, processes=table, pid=200)
+    assert result.harnesses == ("Gemini CLI",)
 
 
 def test_pi_file_as_editor_argument_is_ignored(plain_table, make_process):
