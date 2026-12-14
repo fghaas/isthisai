@@ -42,10 +42,14 @@ def test_unmatching_environment(env):
     [
         ("gemini", "gemini run"),
         ("gemini-cli", "gemini-cli start"),
+        (".gemini-wrapped", ".gemini-wrapped"),
         ("node", "node /usr/local/bin/gemini"),
+        ("nodejs", "nodejs /usr/bin/gemini-cli"),
+        ("bun", "bun /home/user/.bun/bin/gemini"),
+        ("deno", "deno /opt/gemini-cli/bundle/cli.js"),
         (
             "node",
-            "node /opt/homebrew/lib/node_modules/@google/gemini-cli/bundle/cli.js",
+            "node /usr/lib/node_modules/@google/gemini-cli/bundle/cli.js",
         ),
     ],
 )
@@ -59,7 +63,9 @@ def test_matching_process(name, cmdline):
     [
         ("python", "python app.py"),
         ("bash", "bash -c true"),
-        ("vim", "vim gemini.md"),
+        ("vim", "vim gemini"),
+        ("nano", "nano gemini-cli"),
+        ("cat", "cat /tmp/gemini.txt"),
     ],
 )
 def test_unmatching_process(name, cmdline):

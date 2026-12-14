@@ -180,7 +180,7 @@ The parent chain of the current process is walked and every process in it is che
 | Pi       | executable name `pi`, a command line containing `pi-coding-agent`, or a script named `pi` run by a JS interpreter (`node`, `bun`, `deno`) |
 | GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
 | Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
-| Gemini CLI | executable name or command line token `gemini` or `gemini-cli` |
+| Gemini CLI | executable name `gemini`, `gemini-cli`, or `.gemini-wrapped`, a command line containing `gemini-cli`, or a script named `gemini` run by a JS interpreter (`node`, `bun`, `deno`) |
 | T3 Code | process name `T3 Code` or `T3 Code (Beta)` on macOS, executable name `t3code` on Linux (the desktop app, also an ancestor of its integrated terminal) |
 
 Process identifiers can be regular expressions, which must fully match the process name, a command line token, or the basename of a command line token, with the case sensitivity given by their flags.
