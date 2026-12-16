@@ -26,6 +26,7 @@ def test_registry_lists_every_detector():
         "OpenCode",
         "Pi",
         "goose",
+        "Grok Build (Cursor)",
         "GitHub Copilot",
         "Claude Code",
         "T3 Code",

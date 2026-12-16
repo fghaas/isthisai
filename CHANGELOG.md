@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - Add Antigravity harness detection.
+- Add Grok Build (Cursor) harness detection.
 
 ## Version 0.4.0 (2026-12-13)
 

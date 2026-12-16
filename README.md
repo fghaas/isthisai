@@ -147,6 +147,10 @@ The generic `AGENT` and `AI_AGENT` indicators are tested only as a fallback, whe
 | Goose    | `GOOSE_TERMINAL`      | `1`                   |
 | Goose    | `AGENT`               | `goose`               |
 | Goose    | `AGENT_SESSION_ID`    | the session id        |
+| Grok Build (Cursor) | `CURSOR_AGENT` | the agent flag, typically `1` |
+| Grok Build (Cursor) | `CURSOR_CONVERSATION_ID` | the conversation id |
+| Grok Build (Cursor) | `CURSOR_REQUEST_ID` | the request id |
+| Grok Build (Cursor) | `AGENT_TRANSCRIPTS` | the transcript directory path |
 | Pi       | `AI_AGENT`            | `pi`                  |
 | Pi       | `PI_CODING_AGENT`     | `true`                |
 | Pi       | `PI_SESSION_ID`       | the session id        |
@@ -178,6 +182,7 @@ The parent chain of the current process is walked and every process in it is che
 |----------|-------------------------------------------------------------------------------------------------------------------------------------------|
 | OpenCode | executable name `opencode`, or a name starting with `opencode-`                                                                           |
 | Goose    | executable name `goose`                                                                                                                   |
+| Grok Build (Cursor) | executable name `Cursor` / `cursor` / `Cursor.exe` (case-insensitive), `cursor-agent`, or a command line path containing `cursor-agent` (Node CLI wrapper on Windows) |
 | Pi       | executable name `pi`, a command line containing `pi-coding-agent`, or a script named `pi` run by a JS interpreter (`node`, `bun`, `deno`) |
 | GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
 | Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
@@ -196,6 +201,7 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 |----------|-------------------------------------------------------------|----------------------------------------------------------------|
 | OpenCode | [anomalyco/opencode](https://github.com/anomalyco/opencode) | [opencode.ai](https://opencode.ai/docs) |
 | Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
+| Grok Build (Cursor) | [cursor.com](https://cursor.com) | [docs.grok.com](https://docs.grok.com/build/agents-window/agent/tools/terminal) |
 | Pi       | [earendil-works/pi](https://github.com/earendil-works/pi)   | [pi.dev](https://pi.dev/docs/latest)                           |
 | GitHub Copilot | [github/copilot-cli](https://github.com/github/copilot-cli) | [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli) |
 | Claude Code | [anthropics/claude-code](https://github.com/anthropics/claude-code) | [code.claude.com](https://code.claude.com/docs) |
