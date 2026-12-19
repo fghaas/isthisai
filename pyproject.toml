@@ -23,6 +23,9 @@ dependencies = [
     "psutil>=5.9",
 ]
 
+[project.urls]
+source = "https://github.com/fghaas/isthisai"
+
 [project.optional-dependencies]
 cli = [
     "click>=8.1",
