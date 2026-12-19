@@ -35,12 +35,15 @@ Tests and checks run through `tox`, configured in `pyproject.toml`:
 | Environment    | Purpose                                         |
 |----------------|-------------------------------------------------|
 | `py`           | pytest suite with coverage                      |
+| `library`      | pytest over the library, without the `cli` extra |
 | `flake8`       | PEP 8 over `src` and `tests`                    |
 | `report`       | pytest suite plus XML and HTML coverage reports |
 | `markdownlint` | pymarkdown over all Markdown                    |
 | `gitlint`      | commit message lint, used by the git hooks      |
 
 PEP 8 is enforced by flake8 in its own `tox` environment, over `src` and `tests`.
+The testenvs that exercise the command line interface install the package with its `cli` extra.
+The `library` testenv installs the package without the extra, to guard that the library depends only on `psutil`.
 `tox -e report` writes `coverage.xml` and `htmlcov/` at the repository root (both are gitignored).
 
 Git hooks live in `.githooks` (enable with `git config core.hooksPath .githooks`).
