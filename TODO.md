@@ -6,6 +6,8 @@ Create a Python library that examines the environment to determine whether it is
 - Define the project in a modern `pyproject.toml` file.
 - Use `tox` for testing, configured natively in `pyproject.toml`.
 - Use the Click library to build the CLI.
+- Keep the CLI optional: `pip install isthisai` installs the library only, and its only dependency is `psutil`.
+- Installing the CLI requires `pip install isthisai[cli]`, which adds the `click` dependency.
 - Use the psutil library for process table manipulation.
 - Use `setuptools` as the build backend.
 - Keep the source in a `src` layout and the tests in `tests`.
@@ -29,6 +31,9 @@ The library must consider the following inputs:
 - `is-this-ai` is a CLI alias for `isthisai`.
   Any error condition must result in an exit code of 2 or greater.
 - When invoked with `python -m isthisai`, the CLI must behave identically as if invoked as `isthisai`.
+
+- The CLI comes with the `cli` extra.
+  Without `click`, the `isthisai` commands report how to install the CLI and exit with a code of 2 or greater.
 
 ## Library organization
 
@@ -102,6 +107,7 @@ Several command line options correspond to an environment variable:
 ## Tests
 
 Tests are based on `pytest`, with coverage via `pytest-cov`.
+The test dependencies are declared in the `test` dependency group.
 
 PEP8 enforcement is via `flake8` (outside the `pytest` suite, i.e. in a separate `tox` testenv).
 

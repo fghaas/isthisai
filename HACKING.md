@@ -35,12 +35,15 @@ Tests and checks run through `tox`, configured in `pyproject.toml`:
 | Environment    | Purpose                                         |
 |----------------|-------------------------------------------------|
 | `py`           | pytest suite with coverage                      |
+| `library`      | pytest over the library, without the `cli` extra |
 | `flake8`       | PEP 8 over `src` and `tests`                    |
 | `report`       | pytest suite plus XML and HTML coverage reports |
 | `markdownlint` | pymarkdown over all Markdown                    |
 | `gitlint`      | commit message lint, used by the git hooks      |
 
 PEP 8 is enforced by flake8 in its own `tox` environment, over `src` and `tests`.
+The testenvs that exercise the command line interface install the package with its `cli` extra.
+The `library` testenv installs the package without the extra, to guard that the library depends only on `psutil`.
 `tox -e report` writes `coverage.xml` and `htmlcov/` at the repository root (both are gitignored).
 
 Git hooks live in `.githooks` (enable with `git config core.hooksPath .githooks`).
@@ -69,20 +72,17 @@ The skill walks the agent through the whole job: it discovers your harness's env
 
 Each detected harness has its own detector module in `isthisai.detector`:
 
-- OpenCode: `isthisai.detector.opencode`
-- Goose: `isthisai.detector.goose`
-- Pi: `isthisai.detector.pi`
-- Claude Code: `isthisai.detector.claudecode`
-- T3 Code: `isthisai.detector.t3code`
 - Antigravity: `isthisai.detector.antigravity`
+- Claude Code: `isthisai.detector.claudecode`
 - Codex: `isthisai.detector.codex`
+- Goose: `isthisai.detector.goose`
+- Grok Build (Cursor): `isthisai.detector.grokbuild`
+- OpenCode: `isthisai.detector.opencode`
+- Pi: `isthisai.detector.pi`
+- T3 Code: `isthisai.detector.t3code`
 - generic agent indicators: `isthisai.detector.generic`
 
 Every detector extends the `AgentDetector` base class defined in `isthisai.detector`, which is also importable from `isthisai`.
 Its `detect_environment()` method scans the environment variables and its `detect_process()` method searches the process table.
 
-## Detector layout
-
-- `src/isthisai/detector/__init__.py`: the `AgentDetector` base class, the shared check helpers for environment variables and process patterns, and the `DETECTORS` registry.
-- `src/isthisai/detector/<harness>.py`: one module per harness; each detector records its environment variables in `variables` and its process identifiers in `process_patterns`; the current detectors cover OpenCode, Goose, Pi, Claude Code, T3 Code, Antigravity, Codex, and the generic `ai-agent` fallback.
-- `tests/test_detector_<harness>.py`: one test module per detector.
+Each detector has a matching test module (`tests/test_detector_<harness>.py`).

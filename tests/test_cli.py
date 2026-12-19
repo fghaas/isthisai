@@ -1,5 +1,6 @@
 """Tests for the command line interface."""
 
+import importlib.abc
 import inspect
 import logging
 import os
@@ -14,6 +15,9 @@ from click.testing import CliRunner
 import isthisai
 from isthisai import ProcessTableError
 from isthisai import cli as cli_module
+from isthisai import __main__ as main_module
+from isthisai import detection as detection_module
+from isthisai import processes as processes_module
 from isthisai.processes import ProcessInfo
 
 
@@ -341,3 +345,55 @@ def test_python_minus_m_behaves_like_the_cli(args):
     assert as_module.returncode == as_script.returncode
     assert as_module.stdout == as_script.stdout
     assert as_module.stderr == as_script.stderr
+
+
+class _MissingModuleFinder(importlib.abc.MetaPathFinder):
+    """A meta path finder that makes one module unimportable."""
+
+    def __init__(self, name):
+        self._name = name
+
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == self._name:
+            raise ModuleNotFoundError(f"No module named {fullname!r}", name=fullname)
+        return None
+
+
+def _without_module(monkeypatch, name):
+    """Make the module ``name`` unimportable for the duration of a test."""
+    monkeypatch.setattr(
+        sys, "meta_path", [_MissingModuleFinder(name), *sys.meta_path]
+    )
+    monkeypatch.delitem(sys.modules, name, raising=False)
+
+
+def test_the_cli_reports_how_to_install_it_without_click(monkeypatch, capsys):
+    _without_module(monkeypatch, "click")
+    monkeypatch.delitem(sys.modules, cli_module.__name__, raising=False)
+    with pytest.raises(SystemExit) as excinfo:
+        main_module.main(prog_name="prog")
+    assert excinfo.value.code == 2
+    stderr = capsys.readouterr().err
+    assert stderr.startswith("prog: ")
+    assert "requires the click package" in stderr
+    assert main_module._INSTALL_HINT in stderr
+
+
+def test_the_launcher_reraises_other_missing_modules(monkeypatch):
+    _without_module(monkeypatch, "psutil")
+    for module in (cli_module, detection_module, processes_module):
+        monkeypatch.delitem(sys.modules, module.__name__, raising=False)
+    with pytest.raises(ModuleNotFoundError) as excinfo:
+        main_module.main(prog_name="prog")
+    assert excinfo.value.name == "psutil"
+
+
+def test_the_console_scripts_launch_without_a_program_name(monkeypatch):
+    calls = []
+
+    def _fake(**kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr(cli_module, "main", _fake)
+    main_module.main()
+    assert calls == [{}]

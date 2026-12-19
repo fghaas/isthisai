@@ -14,20 +14,70 @@ You might use this
 
 ## Installation
 
-In a venv:
+`isthisai` requires Python 3.10 or newer.
+
+To use just the library, whose only runtime dependency is `psutil`, add this to your own project's `pyproject.toml`:
 
 ```bash
-pip install isthisai
+dependencies = [
+    "isthisai",
+]
+```
+
+To install the command line interface, include the `cli` extra, which adds the `click` dependency:
+
+```bash
+pip install isthisai[cli]
 ```
 
 With `pipx`:
 
 ```bash
-pipx install isthisai
+pipx install "isthisai[cli]"
 ```
 
-Requires Python 3.10 or newer.
-The runtime dependencies are `click` and `psutil`.
+## Python API
+
+```python
+from isthisai import is_this_ai
+
+if is_this_ai():
+    print("Hello, agent.")
+```
+
+`is_this_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
+Error conditions, such as an unreadable process table, raise `isthisai.IsThisAiError`.
+
+`is_this_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
+The logger is named `isthisai`.
+The checks performed and the detected harnesses are logged at INFO level, and every individual test performed and heuristic applied at DEBUG level:
+
+```python
+import logging
+
+from isthisai import is_this_ai
+
+if is_this_ai(loglevel=logging.DEBUG):
+    print("Hello, agent.")
+```
+
+To see which harnesses matched, call `isthisai.detect()`:
+
+```python
+from isthisai import detect
+
+result = detect()
+print(result.is_ai, result.harnesses)  # True ("OpenCode",)
+```
+
+By default, `detect()` stops at the first harness that matches.
+Pass `all=True` to test every known agent; `is_this_ai()` accepts the same parameter.
+
+Both functions accept a `modes` parameter that selects the detection modes and their order.
+By default, both modes run, environment first.
+
+Note that the library call does *not* honour the `ISTHISAI_*` environment variables that the CLI supports (see below).
+This is deliberate: when invoking the library call, the caller is expected to fully define the configuration.
 
 ## Command line
 
@@ -38,7 +88,7 @@ It is also available as a Python module, and `python -m isthisai` behaves identi
 |-----------|--------------------------------------------|
 | 0         | Invoked by an AI agent harness             |
 | 1         | Not invoked by an AI agent harness         |
-| >=2       | Error, such as an unreadable process table |
+| >=2       | Error (such as an unreadable process table, or the `cli` extra not being installed) |
 
 By default, the command is silent, to be least intrusive in a shell script:
 
@@ -82,50 +132,7 @@ A truthy value such as `1` or `true` enables the option; a falsy value such as `
 
 If a command-line argument conflicts with an environment variable, the command-line argument wins.
 
-## Python API
-
-```python
-from isthisai import is_this_ai
-
-if is_this_ai():
-    print("Hello, agent.")
-```
-
-`is_this_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
-Error conditions, such as an unreadable process table, raise `isthisai.IsThisAiError`.
-
-`is_this_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
-The logger is named `isthisai`.
-The checks performed and the detected harnesses are logged at INFO level, and every individual test performed and heuristic applied at DEBUG level:
-
-```python
-import logging
-
-from isthisai import is_this_ai
-
-if is_this_ai(loglevel=logging.DEBUG):
-    print("Hello, agent.")
-```
-
-To see which harnesses matched, call `isthisai.detect()`:
-
-```python
-from isthisai import detect
-
-result = detect()
-print(result.is_ai, result.harnesses)  # True ("OpenCode",)
-```
-
-By default, `detect()` stops at the first harness that matches.
-Pass `all=True` to test every known agent; `is_this_ai()` accepts the same parameter.
-
-Both functions accept a `modes` parameter that selects the detection modes and their order, using the same values as the `-m`/`--mode` option.
-By default, both modes run, environment first.
-
-Note that the library call does *not* honour the `ISTHISAI_*` environment variables.
-This is deliberate: when invoking the library call, the caller is expected to define the configuration.
-
-## How it works
+## Mode of Operation
 
 Detection combines two inputs:
 
@@ -141,29 +148,33 @@ The generic `AGENT` and `AI_AGENT` indicators are tested only as a fallback, whe
 
 | Harness  | Variable              | Matching value        |
 |----------|-----------------------|-----------------------|
-| OpenCode | `OPENCODE`            | `1`                   |
-| OpenCode | `OPENCODE_SESSION_ID` | the session id        |
-| OpenCode | `AI_AGENT`            | `opencode`            |
-| Goose    | `GOOSE_TERMINAL`      | `1`                   |
-| Goose    | `AGENT`               | `goose`               |
-| Goose    | `AGENT_SESSION_ID`    | the session id        |
-| Pi       | `AI_AGENT`            | `pi`                  |
-| Pi       | `PI_CODING_AGENT`     | `true`                |
-| Pi       | `PI_SESSION_ID`       | the session id        |
-| Pi       | `PI_SESSION_FILE`     | the session file path |
-| GitHub Copilot | `COPILOT_CLI`   | `1`                   |
-| GitHub Copilot | `COPILOT_AGENT_SESSION_ID` | the session id |
-| Claude Code | `CLAUDECODE` | `1` |
-| Claude Code | `CLAUDE_CODE_ENTRYPOINT` | the entrypoint, such as `cli` |
-| Claude Code | `CLAUDE_CODE_SESSION_ID` | the session id |
-| Claude Code | `AI_AGENT` | `claude-code`, optionally followed by a version suffix (as in `claude-code_2-1-332_agent`) |
-| T3 Code | `T3CODE_CLI_PATH` | the path of the `t3` CLI |
-| T3 Code | `T3CODE_DESKTOP_HOST_SCOPE` | the desktop host scope |
 | Antigravity | `ANTIGRAVITY_AGENT` | `1` |
 | Antigravity | `ANTIGRAVITY_CONVERSATION_ID` | the conversation id |
 | Antigravity | `ANTIGRAVITY_TRAJECTORY_ID` | the trajectory id |
-| Codex | `CODEX_THREAD_ID` | the thread ID |
+| Claude Code | `AI_AGENT` | `claude-code`, optionally followed by a version suffix (as in `claude-code_2-1-332_agent`) |
+| Claude Code | `CLAUDECODE` | `1` |
+| Claude Code | `CLAUDE_CODE_ENTRYPOINT` | the entrypoint, such as `cli` |
+| Claude Code | `CLAUDE_CODE_SESSION_ID` | the session id |
 | Codex | `CODEX_SESSION_ID` | the session ID |
+| Codex | `CODEX_THREAD_ID` | the thread ID |
+| GitHub Copilot | `COPILOT_AGENT_SESSION_ID` | the session id |
+| GitHub Copilot | `COPILOT_CLI`   | `1`                   |
+| Goose    | `AGENT_SESSION_ID`    | the session id        |
+| Goose    | `AGENT`               | `goose`               |
+| Goose    | `GOOSE_TERMINAL`      | `1`                   |
+| Grok Build (Cursor) | `AGENT_TRANSCRIPTS` | the transcript directory path |
+| Grok Build (Cursor) | `CURSOR_AGENT` | the agent flag, typically `1` |
+| Grok Build (Cursor) | `CURSOR_CONVERSATION_ID` | the conversation id |
+| Grok Build (Cursor) | `CURSOR_REQUEST_ID` | the request id |
+| OpenCode | `AI_AGENT`            | `opencode`            |
+| OpenCode | `OPENCODE_SESSION_ID` | the session id        |
+| OpenCode | `OPENCODE`            | `1`                   |
+| Pi       | `AI_AGENT`            | `pi`                  |
+| Pi       | `PI_CODING_AGENT`     | `true`                |
+| Pi       | `PI_SESSION_FILE`     | the session file path |
+| Pi       | `PI_SESSION_ID`       | the session id        |
+| T3 Code | `T3CODE_CLI_PATH` | the path of the `t3` CLI |
+| T3 Code | `T3CODE_DESKTOP_HOST_SCOPE` | the desktop host scope |
 | any      | `AGENT`               | any non-empty value   |
 | any      | `AI_AGENT`            | any non-empty value   |
 
@@ -178,14 +189,15 @@ The parent chain of the current process is walked and every process in it is che
 
 | Harness  | Identifiers                                                                                                                               |
 |----------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| OpenCode | executable name `opencode`, or a name starting with `opencode-`                                                                           |
-| Goose    | executable name `goose`                                                                                                                   |
-| Pi       | executable name `pi`, a command line containing `pi-coding-agent`, or a script named `pi` run by a JS interpreter (`node`, `bun`, `deno`) |
-| GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
-| Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
-| T3 Code | process name `T3 Code` or `T3 Code (Beta)` on macOS, executable name `t3code` on Linux (the desktop app, also an ancestor of its integrated terminal) |
 | Antigravity | process name `Antigravity` on macOS, executable name `antigravity` on Linux, or `language_server` invoked with `antigravity` in its command line |
+| Claude Code | executable name `claude` or `.claude-wrapped`, or a command line running `claude-code/cli.js` |
 | Codex | process name `codex` or `codex.exe` |
+| GitHub Copilot | executable name `copilot`, `copilot-agent-supervisor`, or `copilotd-sandbox`, or the Copilot CLI executable in a command line |
+| Goose    | executable name `goose`                                                                                                                   |
+| Grok Build (Cursor) | executable name `Cursor` / `cursor` / `Cursor.exe` (case-insensitive), `cursor-agent`, or a command line path containing `cursor-agent` (Node CLI wrapper on Windows) |
+| OpenCode | executable name `opencode`, or a name starting with `opencode-`                                                                           |
+| Pi       | executable name `pi`, a command line containing `pi-coding-agent`, or a script named `pi` run by a JS interpreter (`node`, `bun`, `deno`) |
+| T3 Code | process name `T3 Code` or `T3 Code (Beta)` on macOS, executable name `t3code` on Linux (the desktop app, also an ancestor of its integrated terminal) |
 
 Process identifiers can be regular expressions, which must fully match the process name, a command line token, or the basename of a command line token, with the case sensitivity given by their flags.
 Only ancestors of the current process are considered, so a harness that runs elsewhere on the same host does not count.
@@ -197,14 +209,15 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 
 | Name     | Repository                                                  | Reference docs                                                 |
 |----------|-------------------------------------------------------------|----------------------------------------------------------------|
-| OpenCode | [anomalyco/opencode](https://github.com/anomalyco/opencode) | [opencode.ai](https://opencode.ai/docs) |
-| Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
-| Pi       | [earendil-works/pi](https://github.com/earendil-works/pi)   | [pi.dev](https://pi.dev/docs/latest)                           |
-| GitHub Copilot | [github/copilot-cli](https://github.com/github/copilot-cli) | [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli) |
-| Claude Code | [anthropics/claude-code](https://github.com/anthropics/claude-code) | [code.claude.com](https://code.claude.com/docs) |
-| T3 Code | [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | [t3.codes](https://t3.codes) |
 | Antigravity | [google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli) | [antigravity.google/docs](https://antigravity.google/docs) |
+| Claude Code | [anthropics/claude-code](https://github.com/anthropics/claude-code) | [code.claude.com](https://code.claude.com/docs) |
 | Codex | [openai/codex](https://github.com/openai/codex) | [Codex documentation](https://developers.openai.com/codex/) |
+| GitHub Copilot | [github/copilot-cli](https://github.com/github/copilot-cli) | [GitHub Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli) |
+| Goose    | [aaif-goose/goose](https://github.com/aaif-goose/goose)     | [goose-docs.ai](https://goose-docs.ai/)                        |
+| Grok Build (Cursor) | [cursor.com](https://cursor.com) | [docs.grok.com](https://docs.grok.com/build/agents-window/agent/tools/terminal) |
+| OpenCode | [anomalyco/opencode](https://github.com/anomalyco/opencode) | [opencode.ai](https://opencode.ai/docs) |
+| Pi       | [earendil-works/pi](https://github.com/earendil-works/pi)   | [pi.dev](https://pi.dev/docs/latest)                           |
+| T3 Code | [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | [t3.codes](https://t3.codes) |
 
 ## Limitations
 
@@ -216,11 +229,11 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 
 This was originally called `amiai`, being inspired by Jess Frazelle's [`amicontained`](https://github.com/genuinetools/amicontained), but then I found out that [`amiai`](https://pypi.org/project/amiai/) already existed on PyPI, so `isthisai` it is.
 
-If your codebase is JavaScript/TypeScript/Node.js rather than Python, you may want to checkout [`am-i-vibing`](https://github.com/ascorbic/am-i-vibing) instead.
+If your codebase is JavaScript/TypeScript/Node.js rather than Python, you may want to check out [`am-i-vibing`](https://github.com/ascorbic/am-i-vibing) instead.
 
 ## License
 
-Copyright 2026 Florian Haas and contributors (see [CONTRIBUTORS.md](CONTRIBUTORS.md))
+Copyright 2026 Florian Haas and contributors (see [CONTRIBUTORS.md](https://github.com/fghaas/isthisai/blob/main/CONTRIBUTORS.md))
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

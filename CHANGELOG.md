@@ -4,8 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Move the CLI into the `cli` extra.
+  `pip install isthisai` now installs the library with `psutil` as its only dependency, and `pip install isthisai[cli]` adds the CLI with its `click` dependency.
+  Without `click`, the `isthisai` commands report how to install the CLI and terminate with exit code 2.
 - Add Antigravity harness detection.
 - Add Codex harness detection.
+- Add Grok Build (Cursor) harness detection.
 
 ## Version 0.4.0 (2026-12-13)
 

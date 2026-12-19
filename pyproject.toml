@@ -20,15 +20,25 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "click>=8.1",
     "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+cli = [
+    "click>=8.1",
+]
+
+[dependency-groups]
+test = [
+    "pytest>=8",
+    "pytest-cov",
 ]
 
 [tool.setuptools_scm]
 
 [project.scripts]
-isthisai = "isthisai.cli:main"
-is-this-ai = "isthisai.cli:main"
+isthisai = "isthisai.__main__:main"
+is-this-ai = "isthisai.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -38,17 +48,23 @@ testpaths = ["src", "tests"]
 addopts = "--import-mode=importlib --cov=isthisai --cov-report=term"
 
 [tool.tox]
-envlist = ["py", "flake8", "yamllint", "markdownlint", "gitlint"]
+envlist = ["py", "library", "flake8", "yamllint", "markdownlint", "gitlint"]
 
 [tool.tox.env.py]
 skip_install = false
 package = "editable"
-deps = [
-    "pytest>=8",
-    "pytest-cov",
-]
+extras = ["cli"]
+dependency_groups = ["test"]
 commands = [
     ["pytest", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.library]
+skip_install = false
+package = "editable"
+dependency_groups = ["test"]
+commands = [
+    ["pytest", "tests/test_library_only.py", { replace = "posargs", extend = true }],
 ]
 
 [tool.tox.env.flake8]
@@ -61,10 +77,8 @@ commands = [
 [tool.tox.env.report]
 skip_install = false
 package = "editable"
-deps = [
-    "pytest>=8",
-    "pytest-cov",
-]
+extras = ["cli"]
+dependency_groups = ["test"]
 commands = [
     [
         "pytest",
@@ -104,6 +118,7 @@ commands = [
 
 [tool.tox.env.isthisai]
 passenv = ["*"]
+extras = ["cli"]
 commands = [
     ["isthisai", { replace = "posargs", extend = true }],
 ]
