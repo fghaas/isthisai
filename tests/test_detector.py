@@ -33,6 +33,7 @@ def test_registry_lists_every_detector():
         "T3 Code",
         "Antigravity",
         "Codex",
+        "GitLab Duo",
         "ai-agent",
     ]
 

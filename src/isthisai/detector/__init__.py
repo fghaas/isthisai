@@ -179,6 +179,7 @@ from isthisai.detector.copilot import CopilotDetector  # noqa: E402
 from isthisai.detector.geminicli import GeminiCLIDetector  # noqa: E402
 from isthisai.detector.goose import GooseDetector  # noqa: E402
 from isthisai.detector.generic import GenericAgentDetector  # noqa: E402
+from isthisai.detector.gitlabduo import GitLabDuoDetector  # noqa: E402
 from isthisai.detector.grokbuild import GrokBuildDetector  # noqa: E402
 from isthisai.detector.opencode import OpenCodeDetector  # noqa: E402
 from isthisai.detector.pi import PiDetector  # noqa: E402
@@ -196,6 +197,7 @@ DETECTORS: tuple[AgentDetector, ...] = (
     T3CodeDetector(),
     AntigravityDetector(),
     CodexDetector(),
+    GitLabDuoDetector(),
     GenericAgentDetector(),
 )
 
